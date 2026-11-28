@@ -41,7 +41,7 @@ DefineConstant[
   // [DERIVED] NKT "over insulation" 32.4 mm = 14.8 + 2 x 8.0 + 2 x 0.8: 0.4 mm per semicon,
   // assuming both semicons are included in that diameter.
   tSemiIn  = {0.0004, Name "Geometry/11 Inner semicon thickness [m]"},
-  tXLPE    = {0.0080, Name "Geometry/12 XLPE thickness [m]"},                     // [NKT]; Q2.8: tXLPE = 0.0090 m
+  tXLPE    = {0.0080, Name "Geometry/12 XLPE thickness [m]"},                     // [NKT]; Q2.8: tXLPE = 9 mm
   tSemiOut = {0.0004, Name "Geometry/13 Outer semicon thickness [m]"},
   // [ASSUMPTION] Cu ring placed midway in the 3 mm screen layer (16.2 to 19.2 mm).
   rWireIn  = {0.0174, Name "Geometry/14 Cu ring inner radius [m] (ASSUMPTION)"},
