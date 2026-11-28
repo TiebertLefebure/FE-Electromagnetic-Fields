@@ -32,8 +32,13 @@ current: \(\sigma=0\). Everything has \(\mu_r=1\).
 screen currents also nearly cancel (\(|\sum\hat I_s|=\)\,\IsSum\ A against \IsPeak\ A peak), hence the
 multipole decay. Doubling the box changes \(L\) by \dLbox\,\% and \(R_{AC}\) by \dRacbox\,\%.
 
-\textbf{Currents.} \(\hat I_k=494.97\angle(0,-120^\circ,+120^\circ)\) A. In the stranded option there are no
-eddy currents.
+\textbf{Net and eddy currents.} \(\hat I_k=494.97\angle(0,-120^\circ,+120^\circ)\) A is the net current of
+each aluminium region. In a massive region, \(j_z=I_m/A_m+j_{\rm eddy}\) with \(\int_{\Omega_m}j_{\rm eddy}\,dA=0\):
+the eddy part only moves current from one side of the region to the other (skin effect from the region's own
+field, proximity effect from the other phases). It carries no net current but raises the losses above the DC
+value. In the screens the net part is the circulating current and the eddy part the loops inside each ring
+(Q3.3). The stranded option imposes the uniform \(\hat I_k/A_k\): no eddy currents in the conductors, while the
+screens stay massive.
 
 \begin{center}\input{figures/magnetic_domain.tex}
 \figcap{Magnetic model: the whole EM box is solved, because the screens do not shield \(\mathbf B\);
