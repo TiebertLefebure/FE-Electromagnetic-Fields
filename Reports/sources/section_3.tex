@@ -69,6 +69,12 @@ The skin + proximity increase over the FE DC value compares with
 \(R_{\rm cond}\) by \dRcstrhund\,\%: it is not acceptable for a solid conductor at higher frequency.
 (The stranded \(R\) is 0.02\,\% below 0.164 because the 12-arc polygon has 0.02\,\% less area.)
 
+\textbf{How the table is computed.} \(P\): \(\int|\hat{\mathbf j}|^2/(2\sigma)\,dA\) over the three conductors or
+the three screens (Q3.8). In the stranded model \(\hat{\mathbf j}\) is the imposed \(\hat I_k/A_k\), so
+\(P_{\rm cond}=3I^2R_{DC}\) at every frequency. \(R_{\rm cond}=P_{\rm cond}/(3I^2)\) with \(I=350\) A RMS:
+conductor losses only, without the screen losses that \(R_{AC}\) includes (Q3.9). \(L\): stored magnetic energy
+over the whole box (Q3.10), the only route for the stranded model, whose conductors have no voltage \(U\).
+
 \codeguide{\mfile: \texttt{Flag\_Conductor}, \texttt{DomainS0\_Mag}, \texttt{js0}.}
 {Gmsh: \textbf{Magnetic > Conductor model} = Stranded (also with \textbf{Cable > Frequency} = 500), \textbf{Run}.
 \runall: cases \texttt{stranded}, \texttt{stranded-f500}, \texttt{f500}.}
