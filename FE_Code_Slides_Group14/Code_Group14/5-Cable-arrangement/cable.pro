@@ -34,23 +34,23 @@ Resolution {
       SaveSolution[Sys_Mag]; SaveSolution[Sys_The];
       PostOperation[Mag_Values]; PostOperation[The_Values];
       PostOperation[Mag_Fields]; PostOperation[The_Fields];
-      // 2) Secant method on s = (I/I_RMS)^2 for T_max(s) = TadmNKT; T_max is close to linear
-      //    in s. First guess: T_max - T_amb proportional to I^2. Each step is a full coupled
-      //    solve with sigma(T) (loss source scaled by s, see Section 4).
-      Evaluate[$s0 = 1, $T0 = $Tc, $s1 = (TadmNKT - T_amb)/($Tc - T_amb), $k = 1];
-      Evaluate[$Iscale = Sqrt[$s1]];
+      // 2) Secant method on xi = (I/I_RMS)^2 for T_max(xi) = TadmNKT; T_max is close to linear
+      //    in xi. First guess: T_max - T_amb proportional to I^2. Each step is a full coupled
+      //    solve with sigma(T) (loss source scaled by xi, see Section 4).
+      Evaluate[$xi0 = 1, $T0 = $Tc, $xi1 = (TadmNKT - T_amb)/($Tc - T_amb), $k = 1];
+      Evaluate[$Iscale = Sqrt[$xi1]];
       Call CoupledSolve; PostOperation[The_Hot];
       Evaluate[$T1 = $Tc];
       While[Fabs[$T1 - TadmNKT] > Amp_tol && $k < Amp_maxit] {
-        Evaluate[$s2 = $s1 + (TadmNKT - $T1)*($s1 - $s0)/($T1 - $T0)];
-        Evaluate[$s0 = $s1, $T0 = $T1, $s1 = $s2, $Iscale = Sqrt[$s2], $k = $k + 1];
+        Evaluate[$xi2 = $xi1 + (TadmNKT - $T1)*($xi1 - $xi0)/($T1 - $T0)];
+        Evaluate[$xi0 = $xi1, $T0 = $T1, $xi1 = $xi2, $Iscale = Sqrt[$xi2], $k = $k + 1];
         Call CoupledSolve; PostOperation[The_Hot];
         Evaluate[$T1 = $Tc];
       }
       // FE ampacity (A), NKT rating (A), deviation (%), hot spot at that current, secant steps.
-      Print[{I_RMS*Sqrt[$s1]}, Format "Amp %.10g", File StrCat[ResultDir,"/references.txt"]];
+      Print[{I_RMS*Sqrt[$xi1]}, Format "Amp %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{IampNKT}, Format "AmpNKT %.10g", File StrCat[ResultDir,"/references.txt"]];
-      Print[{100*(I_RMS*Sqrt[$s1]/IampNKT - 1)}, Format "dNkt %.10g", File StrCat[ResultDir,"/references.txt"]];
+      Print[{100*(I_RMS*Sqrt[$xi1]/IampNKT - 1)}, Format "dNkt %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{$T1}, Format "TcAmp %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{$k}, Format "AmpSteps %.10g", File StrCat[ResultDir,"/references.txt"]];
     }

@@ -259,19 +259,20 @@ ampacity: steps (1) and (2) with \(\theta_c=90\,^\circ\)C fixed, and step (3) so
 \]
 FE: \(\theta_c\) = conductor \(T_{\max}\) of runs \texttt{nl} and \texttt{nl-iso}. FE ampacity: the current at which
 the coupled model of this section reaches 90\,\(^\circ\)C. For a given \(\sigma\) the magnetic problem is linear in
-\(I\), so a change of current only scales the loss density by \(s=(I/350)^2\); because \(\sigma(T)\) makes \(T\)
-nonlinear in \(s\), we find the root of \(T_{\max}(s)=90\) with the secant method, each step a full coupled solve
+\(I\), so a change of current only scales the loss density by \(\xi=(I/350)^2\); because \(\sigma(T)\) makes \(T\)
+nonlinear in \(\xi\), we find the root of \(T_{\max}(\xi)=90\) with the secant method, each step a full coupled solve
 (resolution \texttt{Ampacity} of \afile, which reuses this model unchanged):
 \[
- s_1=\frac{90-15}{T_{\max}(1)-15},\quad
- s_{k+1}=s_k+(90-T_k)\frac{s_k-s_{k-1}}{T_k-T_{k-1}}\ \ \text{until }|T_k-90|<0.01\ \text{K},\quad
- I=350\sqrt{s}=\Amptrefoil\ \text{A}.
+ \xi_1=\frac{90-15}{T_{\max}(1)-15},\quad
+ \xi_{k+1}=\xi_k+(90-T_k)\frac{\xi_k-\xi_{k-1}}{T_k-T_{k-1}}\ \ \text{until }|T_k-90|<0.01\ \text{K},\quad
+ I=350\sqrt{\xi}=\Amptrefoil\ \text{A}.
 \]
 \begin{center}\def\figw{0.75\linewidth}\def\figh{4.6cm}\input{figures/style.tex}\input{figures/tc_compare.tex}
 \figcap{Conductor temperature at the rated 350 A; dashed: the 90\,\(^\circ\)C rating temperature.}\end{center}
 More on the differences: IEC uses Kennelly's image method with an empirical trefoil factor
 (1.5/\(\pi\), \(-0.630\)) and treats each cable as a cylinder at a uniform surface temperature; the FE
-screen losses give \(\lambda_1\approx\Psnl/\Pcnl=3.9\,\%\); and the FE domain is finite.
+gives \(\lambda_1=P_s/P_c=\Psnl/\Pcnl=3.9\,\%\) (screen over conductor losses of the three cables in W/m, Q4.2)
+against \IecLamHot\,\% for IEC, whose \(\lambda_1\) has only the circulating screen current; and the FE domain is finite.
 
 \codeguide{IEC values: computed and printed by \tfile\ (macro \texttt{IecAt}, the ladder loops).}
 {Gmsh: \textbf{Run} (defaults), then \textbf{Thermal > Ground surface condition} = Isothermal, \textbf{Run}.
@@ -361,20 +362,35 @@ current distribution, which becomes slightly more uniform as \(\delta\propto1/\s
 \section*{Q4.9 Is the linear model conservative?}
 \assignmentquestion{\QuestionFourNine}
 \answer{\AnsFourNine}
-The linear ampacity is \(350\sqrt{75/(T_{\rm lin}-15)}=350\sqrt{75/(\Tclin-15)}=\AmpLin\) A, because the temperature rise is proportional
-to \(I^2\). Evaluating \(\sigma\) at 90\,\(^\circ\)C is conservative for the conductor but not for the
-screen losses (Q4.8).
+\textbf{Notation.} \(T_{\max}(I)\) is the hot spot (highest conductor temperature) when each phase carries
+the RMS current \(I\); the rated current is \(I=350\) A, and the ampacity is the \(I\) at which
+\(T_{\max}(I)=90\,^\circ\)C. Superscripts lin and \(\sigma(T)\) name the model.
 
-Plotted curves:
+\textbf{Linear model} (\(\sigma\) at 20\,\(^\circ\)C). The loss density scales exactly with \(I^2\), and the thermal
+problem is linear (constant \(k\) and \(h\), Joule heat only), so the rise above the 15\,\(^\circ\)C ambient scales with
+\(I^2\) too. From the single run at 350 A (Q4.8):
 \[
- T_{\rm lin}(I)=15+(\Tclin-15)\Big(\frac{I}{350}\Big)^2,\qquad
- T_{\sigma(T)}(I)=\Tcnl+(I^2-350^2)\,\frac{90-\Tcnl}{\Amptrefoil^2-350^2}.
+ T_{\max}^{\rm lin}(I)=15+\big(T_{\max}^{\rm lin}(350\text{ A})-15\big)\Big(\frac{I}{350}\Big)^2
+ =15+(\Tclin-15)\Big(\frac{I}{350}\Big)^2,
+\]
+and setting \(T_{\max}^{\rm lin}(I)=90\,^\circ\)C gives the linear ampacity
+\[
+ I^{\rm lin}=350\sqrt{\frac{90-15}{\Tclin-15}}=\AmpLin\ \text{A}.
 \]
 
+\textbf{\(\sigma(T)\) model.} The rise grows faster than \(I^2\), because a hotter conductor is more resistive,
+so there is no closed form. Two FE points are known: \(T_{\max}^{\sigma(T)}(350\text{ A})=\Tcnl\,^\circ\)C (Q4.8)
+and \(T_{\max}^{\sigma(T)}(\Amptrefoil\text{ A})=90\,^\circ\)C (FE ampacity, Q4.6). The plotted curve is the straight
+line in \(I^2\) through these two points, exact only at them:
+\[
+ T_{\max}^{\sigma(T)}(I)\approx\Tcnl+(I^2-350^2)\,\frac{90-\Tcnl}{\Amptrefoil^2-350^2}.
+\]
+Evaluating \(\sigma\) at 90\,\(^\circ\)C is conservative for the conductor but not for the
+screen losses (Q4.8).
+
 \begin{center}\def\figw{0.75\linewidth}\def\figh{5.2cm}\input{figures/style.tex}\input{figures/rating_curve.tex}
-\figcap{Hot spot versus current. The linear model reaches 90\,\(^\circ\)C only at \AmpLin\ A; with \(\sigma(T)\)
-the limit is reached at \Amptrefoil\ A (straight line in \(I^2\) through the coupled solutions at 350 A and at
-the FE ampacity of Q4.6).}\end{center}
+\figcap{Hot spot \(T_{\max}(I)\) versus phase current for both models; dots: the two FE points of the \(\sigma(T)\) fit;
+dotted: the ampacity of each model.}\end{center}
 \subsection*{Sources}
 \small \textbf{[Lienhard]} J.H.~Lienhard~V, J.H.~Lienhard~IV, \refurl{https://ahtt.mit.edu/}{\emph{A Heat Transfer Textbook}}, 6th ed., v6.00 (2024), free PDF: eq.~(8.35), p.~435 (upper side of a hot horizontal plate, \(\mathrm{Ra}_L\ge10^7\)), eq.~(2.31), p.~72 (\(h_{\rm rad}=4\sigma T_m^3\varepsilon\)) and Table~A.6, p.~755 (air at 1 atm).
 \textbf{[KTH]} L.~Lindstr\"om, \refurl{https://www.diva-portal.org/smash/get/diva2:511556/fulltext01.pdf}{\emph{Evaluating impact on ampacity according to IEC-60287 regarding thermally unfavourable placement of power cables}}, MSc thesis, KTH Stockholm (2011): IEC 60287 equations, eqs.~(4.1)--(4.2) (ladder, ampacity), (4.6)--(4.14) (\(y_s,y_p,\lambda_1\), \(W_d\)), (4.17) (\(T_3\)).

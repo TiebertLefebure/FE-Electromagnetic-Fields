@@ -7,7 +7,7 @@ Group: **Kutikuppala Jaswanth, Lefebure Tiebert, Miseur Torre**. Presentation: 1
 
 Versions: **Gmsh 4.15.2**, **GetDP 4.0.0-git-259f4c38** (ONELAB bundle).
 
-**The code, how to run it, the modelling assumptions and the use of AI tools are described in
+**The code, how to run it and the use of AI tools are described in
 [Source-Code/README.md](Source-Code/README.md).**
 
 ## Repository

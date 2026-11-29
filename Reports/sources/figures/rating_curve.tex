@@ -8,6 +8,7 @@
 \addplot[black,dashed,domain=300:400] {90};
 \addplot[cA,densely dotted] coordinates {(\AmpLin,55) (\AmpLin,90)};
 \addplot[cB,densely dotted] coordinates {(\Amptrefoil,55) (\Amptrefoil,90)};
+\addplot[cB,only marks,mark=*,mark size=2pt,forget plot] coordinates {(350,\Tcnl) (\Amptrefoil,90)};
 \legend{linear,\(\sigma(T)\),90\,\(^\circ\)C limit}
 \node[anchor=south west,font=\scriptsize,cA] at (axis cs:\AmpLin,56) {\AmpLin\ A};
 \node[anchor=south east,font=\scriptsize,cB] at (axis cs:\Amptrefoil,56) {\Amptrefoil\ A};

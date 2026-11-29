@@ -8,7 +8,7 @@ Writes  Reports/sources/data/values.tex  -- one \\newcommand per number (no numb
 Every value comes from the code: the .pro files print the FE results and, in references.txt,
 the analytical and IEC 60287 references and the comparisons within one run. This script only
 formats them; the one thing it computes is the change between two runs (pct, differences),
-listed in the README table "Comparisons between runs".
+defined below (pct = 100 (a/b - 1)).
 """
 import os
 
