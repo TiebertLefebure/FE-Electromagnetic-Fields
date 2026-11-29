@@ -272,7 +272,9 @@ nonlinear in \(\xi\), we find the root of \(T_{\max}(\xi)=90\) with the secant m
 More on the differences: IEC uses Kennelly's image method with an empirical trefoil factor
 (1.5/\(\pi\), \(-0.630\)) and treats each cable as a cylinder at a uniform surface temperature; the FE
 gives \(\lambda_1=P_s/P_c=\Psnl/\Pcnl=3.9\,\%\) (screen over conductor losses of the three cables in W/m, Q4.2)
-against \IecLamHot\,\% for IEC, whose \(\lambda_1\) has only the circulating screen current; and the FE domain is finite.
+against \IecLamHot\,\% for IEC, whose \(\lambda_1\) has only the circulating screen current; and the FE domain is finite, whereas
+Kennelly's soil is semi-infinite: its only boundary is the isothermal ground surface, imposed by an image
+source above it [Purushothaman].
 
 \codeguide{IEC values: computed and printed by \tfile\ (macro \texttt{IecAt}, the ladder loops).}
 {Gmsh: \textbf{Run} (defaults), then \textbf{Thermal > Ground surface condition} = Isothermal, \textbf{Run}.
@@ -396,6 +398,7 @@ dotted: the ampacity of each model.}\end{center}
 \textbf{[KTH]} L.~Lindstr\"om, \refurl{https://www.diva-portal.org/smash/get/diva2:511556/fulltext01.pdf}{\emph{Evaluating impact on ampacity according to IEC-60287 regarding thermally unfavourable placement of power cables}}, MSc thesis, KTH Stockholm (2011): IEC 60287 equations, eqs.~(4.1)--(4.2) (ladder, ampacity), (4.6)--(4.14) (\(y_s,y_p,\lambda_1\), \(W_d\)), (4.17) (\(T_3\)).
 \textbf{[UNCC]} A.A.~Nche, \refurl{https://ninercommons.charlotte.edu/record/695/files/AkumawahNche_uncc_0694N_11459.pdf}{\emph{Temperature modeling and control algorithm for high voltage underground cables}}, MSc thesis, Univ.\ of North Carolina at Charlotte (2017), eq.~(19), p.~21 (\(T_1=\frac{\rho}{2\pi}\ln(D_{oi}/d_c)\)).
 \textbf{[Karlstrand]} J.~Karlstrand, M.~Hatlo, M.~Hovde, \refurl{https://jicable.org/TOUT_JICABLE_FIRST_PAGE/2023/2023-P3-5_page1.pdf}{``Evaluation of thermal resistances \(T_3\) and \(T_4\) for touching formations in IEC 60287-2-1''}, Jicable'23, paper P3-5, eq.~[2]: \(T_4=\frac{n\rho}{2\pi}[\ln(2u)-\delta]\), touching trefoil \(n=3\), \(\delta=0.630\) (free first page).
+\textbf{[Purushothaman]} S.~Purushothaman, F.~de~Le\'on, M.~Terracciano, \refurl{https://research.engineering.nyu.edu/power/sites/engineering.nyu.edu.power/files/uploads/Calculation\%20of\%20cable\%20thermal\%20rating\%20considering\%20non-isothermal\%20earth\%20surface.pdf}{``Calculation of cable thermal rating considering non-isothermal earth surface''}, \emph{IET Gener.\ Transm.\ Distrib.} 8(7), 1354--1361 (2014), free author copy: Sec.~1, p.~1354 (IEC assumes an isothermal earth surface; image method = Kennelly hypothesis) and eq.~(17), p.~1357 (temperature of a line source plus its image).
 \textbf{[Jicable]} M.~El~Chmouri, \refurl{https://jicable.org/TOUT_JICABLE_FIRST_PAGE/2023/2023-E10-4_page1.pdf}{``Influence of the dielectric losses in EHV cables on the cable temperature during laboratory testing''}, Jicable'23, paper E10-4, Table 1: IEC 60287-1-1 dielectric loss needed for unfilled XLPE only from \(U_0=127\) kV (free first page).
 [\v{S}u\'{c}urovi\'{c}] (\(\tan\delta\)) and [Enescu] (\(\rho_T=3.5\) K\,m/W): Section 1.
 Local \href{../NMES_Assignment_2026.pdf}{assignment} (eqs.\ 10--12, 15) and
