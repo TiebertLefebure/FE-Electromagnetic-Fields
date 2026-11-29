@@ -48,7 +48,7 @@ V0 = Vpeak; Pa = 0; Pb = -2*Pi/3; Pc = 2*Pi/3;     // its phase voltages
 dc = 2*rCon; ti = tSemiIn; txlpe = tXLPE; to = tSemiOut; tapl = 0;   // its radial cut (phase C)
 tps = Spacing - (dc + 2*(ti + txlpe + to + tapl)); // so that its dist_cab is our centre spacing
 Group { Cable = Region[{Domain_Ele}]; Ind_1 = Region[{LiveA}]; Ind_2 = Region[{LiveB}]; Ind_3 = Region[{LiveC}];
-        DomainDummy = Region[12345]; }
+        DomainDummy = Region[12345]; }              // empty region the course file expects
 
 Include "../1-Cable-selection-and-model-setup/Jacobian_Integration.pro";
 Include "electrodynamic_formulation.pro";
@@ -90,6 +90,7 @@ Resolution {
         PostOperation[Ele_Void]; Evaluate[$Evoid = $EvoidInt/$Avoid];
       EndIf
       // Analytical references and the comparisons of this run (one "name value" per line).
+      // Names: Ana* = analytical value, d* = deviation in %, *FE = FE result.
       Print[{AnaC},     Format "AnaC %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{AnaEi},    Format "AnaEi %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{AnaEi/Sqrt[2]}, Format "AnaEirms %.10g", File StrCat[ResultDir,"/references.txt"]];
@@ -112,12 +113,14 @@ Resolution {
       Print[{100*($Cenergy/AnaC - 1)}, Format "dCana %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{100*($Cenergy/CmaxNKT - 1)}, Format "dCnkt %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{w*$Ccharge*1e-9*U0*1e3}, Format "IchFE %.10g", File StrCat[ResultDir,"/references.txt"]];
+      // [Q2.6] Re/Im of the electrode current = |J_c/J_d| of the FE solution.
       Print[{$Ire/$Iim}, Format "IratioFE %.10g", File StrCat[ResultDir,"/references.txt"]];
       // [Q2.6] Current balance: C from the electrode current (charge) vs C from the field energy, %.
       Print[{100*($Ccharge/$Cenergy - 1)}, Format "dCcharge %.10g", File StrCat[ResultDir,"/references.txt"]];
       If (Flag_Defect)
         Print[{$Evoid}, Format "EvoidMean %.10g", File StrCat[ResultDir,"/references.txt"]];
         Print[{$Evoid/AnaE0}, Format "VoidRatio %.10g", File StrCat[ResultDir,"/references.txt"]];
+        // [Q2.5] Phase voltage (kV RMS) at which the mean void field reaches the breakdown field AnaEb.
         Print[{U0/1e3*AnaEb/$Evoid}, Format "PdInception %.10g", File StrCat[ResultDir,"/references.txt"]];
       EndIf
     }

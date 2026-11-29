@@ -28,7 +28,8 @@ Group {
   Conductors = Region[{CondA, CondB, CondC}];
   Screens = Region[{ScreenA, ScreenB, ScreenC}];
   Metals = Region[{Conductors, Screens}];
-  // Semicons (2e-3 S/m), XLPE, void, fillers, PE: no eddy currents, polymer kappa.
+  // Semicons, XLPE, void, fillers, PE jacket: sigma = 0 here (the 2e-3 S/m of the semicons
+  // carries a negligible current). Section 4 gives them the polymer conductivity kPoly.
   Insulation = Region[{31,32,33, 41,42,43,44, 51,52,53, 61,62,63, 81,82,83, 91,92,93}];
   SoilNear = Region[99];  // soil skin depth AnaDeltaSoil (printed) >> box: sigma = 0 in the magnetic model
   Domain_Mag = Region[{Metals, Insulation, SoilNear}];
@@ -102,6 +103,7 @@ AnaDeltaAl = Sqrt[2/(w*mu0*sigmaAl)]*1e3;                // [Q3.2] skin depths, 
 AnaDeltaCu = Sqrt[2/(w*mu0*sigmaCu)]*1e3;
 AnaDeltaSoil = Sqrt[2/(w*mu0*sigmaSoil)];                // [Q1.2, Q3.1] soil skin depth, m
 AnaL = 2e-7*Log[Spacing/(rCon*Exp[-0.25])]*1e6;        // [Q3.10] bare trefoil, no screen currents, mH/km
+                                                         // (rCon e^-1/4 = geometric mean radius of a solid conductor)
 NktL = XNKT/w*1e3;                                       // [Q3.10] L from the NKT reactance, mH/km
 AnaBsingle = mu0*Ipeak/(2*Pi*rCon)*1e3;                  // [Q3.6] |B| at the surface of one cable, mT
 AnaJavg = Ipeak/(Pi*rCon^2)/1e6;                         // [Q3.7] mean |J|, A/mm2 peak
@@ -110,7 +112,7 @@ AnaJavg = Ipeak/(Pi*rCon^2)/1e6;                         // [Q3.7] mean |J|, A/m
 // [KTH] L. Lindstrom, MSc thesis, KTH (2011),
 //   https://www.diva-portal.org/smash/get/diva2:511556/fulltext01.pdf
 R20 = RdcNKT*1e-3;                                       // ohm/m
-xs4 = (8*Pi*Freq/R20*1e-7)^2;  Fs = xs4/(192 + 0.8*xs4);
+xs4 = (8*Pi*Freq/R20*1e-7)^2;  Fs = xs4/(192 + 0.8*xs4);  // xs4 = x_s^4 (k_s = 1)
 IecYs = Fs;
 IecYp = Fs*(2*rCon/Spacing)^2*(0.312*(2*rCon/Spacing)^2 + 1.18/(Fs + 0.27));
 IecRcond = R20*(1 + IecYs + IecYp);                      // conductor AC resistance, ohm/m
@@ -128,6 +130,7 @@ Resolution {
       Generate[Sys_Mag]; Solve[Sys_Mag]; SaveSolution[Sys_Mag];
       PostOperation[Mag_Values]; PostOperation[Mag_Fields]; PostOperation[Mag_Checks];
       // References and the comparisons of this run (one "name value" per line).
+      // Names: Ana*/Nkt*/Iec* = analytical, datasheet and IEC 60287 values; d* = deviation in %.
       Print[{AnaDeltaAl}, Format "AnaDeltaAl %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{AnaDeltaCu}, Format "AnaDeltaCu %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{AnaDeltaSoil}, Format "AnaDeltaSoil %.10g", File StrCat[ResultDir,"/references.txt"]];
@@ -151,6 +154,9 @@ Resolution {
       Print[{IecX*I_RMS*1e3}, Format "IecUs %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{100*($L/AnaL - 1)}, Format "dLana %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{100*($L/NktL - 1)}, Format "dLnkt %.10g", File StrCat[ResultDir,"/references.txt"]];
+      // FE results: conductor share of the losses (%), screen loss factor P_s/P_c (%), loss per
+      // phase (W/m), spread of the three conductor losses (%), max |B| (mT), max |J| (A/mm2),
+      // largest element in the metals (mm).
       Print[{100*$Pc/($Pc + $Ps)}, Format "CondShare %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{100*$Ps/$Pc}, Format "LamFE %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{$Pc/3}, Format "PcPhase %.10g", File StrCat[ResultDir,"/references.txt"]];
@@ -160,16 +166,19 @@ Resolution {
       Print[{$Jmax/1e6}, Format "Jmax %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{$Hmax}, Format "Hmetal %.10g", File StrCat[ResultDir,"/references.txt"]];
       If (Flag_Conductor == 0)
+        // [Q3.10] Check: L from the terminal impedance Im(Z)/w against the energy-based L.
         Print[{$Zim/w*1e3}, Format "Lterm %.10g", File StrCat[ResultDir,"/references.txt"]];
         Print[{Fabs[100*($Zim/w*1e3/$L - 1)]}, Format "dLterm %.10g", File StrCat[ResultDir,"/references.txt"]];
       EndIf
       If (Flag_Bonding == 0)
+        // [Q3.3] Screen current of phase A (A RMS, peak, A/mm2) and |sum of the three| (A peak).
         Print[{$IsA}, Format "Is %.10g", File StrCat[ResultDir,"/references.txt"]];
         Print[{100*($IsA/IecIs - 1)}, Format "dIs %.10g", File StrCat[ResultDir,"/references.txt"]];
         Print[{$IsA*Sqrt[2]}, Format "IsPeak %.10g", File StrCat[ResultDir,"/references.txt"]];
         Print[{$IsA*Sqrt[2]/AWire/1e6}, Format "Jscreen %.10g", File StrCat[ResultDir,"/references.txt"]];
         Print[{Sqrt[$IsumRe^2 + $IsumIm^2]}, Format "IsSum %.10g", File StrCat[ResultDir,"/references.txt"]];
       Else
+        // [Q3.3] Single point: largest standing screen voltage (V/km RMS).
         Print[{Max[$UA, Max[$UB, $UC]]}, Format "Usingle %.10g", File StrCat[ResultDir,"/references.txt"]];
       EndIf
     }
@@ -203,6 +212,7 @@ PostProcessing {
       { Name I; Value { Term { [ {I} ]; In DomainC_Mag; } } }
       { Name I_rms; Value { Term { [ Norm[{I}]/Sqrt[2] ]; In DomainC_Mag; } } }
       { Name U_V_km; Value { Term { [ Norm[{U}]/Sqrt[2]*1e3 ]; In DomainC_Mag; } } }
+      // [Q3.10] Terminal impedance per unit length -U/I of the massive conductors (ohm/km).
       { Name Zterm_ohm_km; Value { Term { [ -{U}/{I}*1e3 ]; In Conductors; } } }
       { Name Zterm_im; Value { Term { [ Im[-{U}/{I}*1e3] ]; In Conductors; } } }
       // Sum of the three screen currents (A, peak): integral of j_z over the screens.

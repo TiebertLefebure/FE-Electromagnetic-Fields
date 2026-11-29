@@ -12,7 +12,7 @@ DefineConstant[
 // NKT rating of the same arrangement and bonding (in ground, 15 C, 1 m, 1.2 K m/W).
 If (Formation == 0)
   IampNKT = IampTrefoil;  If (Flag_Bonding == 1) IampNKT = IampTrefoilSP; EndIf
-ElseIf (JacketGap < 35)
+ElseIf (JacketGap < 35)   // flat touching (gap 0.5 mm); else flat 70 mm apart
   IampNKT = IampFlat;     If (Flag_Bonding == 1) IampNKT = IampFlatSP; EndIf
 Else
   IampNKT = IampFlat70;   If (Flag_Bonding == 1) IampNKT = IampFlat70SP; EndIf
@@ -47,6 +47,7 @@ Resolution {
         Call CoupledSolve; PostOperation[The_Hot];
         Evaluate[$T1 = $Tc];
       }
+      // FE ampacity (A), NKT rating (A), deviation (%), hot spot at that current, secant steps.
       Print[{I_RMS*Sqrt[$s1]}, Format "Amp %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{IampNKT}, Format "AmpNKT %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{100*(I_RMS*Sqrt[$s1]/IampNKT - 1)}, Format "dNkt %.10g", File StrCat[ResultDir,"/references.txt"]];

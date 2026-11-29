@@ -35,7 +35,7 @@ Function {
   EndIf
   // Section 5 changes the current I = $Iscale I_RMS: for a given sigma the magnetic problem is
   // linear in I, so the loss density scales with $Iscale^2 (the magnetic model keeps I_RMS).
-  LossScale[] = $Iscale^2;
+  LossScale[] = $Iscale^2;   // $Iscale = 1 in Section 4
   // [Q4.2] Thermal conductivities (W/(m K)).
   kappa[Conductors] = kAl;
   kappa[Screens] = kCu;
@@ -124,7 +124,7 @@ Return
 IecT1 = 1/kPoly/(2*Pi)*Log[rWireIn/rCon];          // conductor -> screen, K m/W
 IecT3 = 1/kPoly/(2*Pi)*Log[rJacket/rWireOut];      // screen -> jacket surface
 IecU = BurialDepth/rJacket;                         // u = 2 L / D_e
-IecT4 = 1.5/Pi/kSoil*(Log[2*IecU] - 0.630);        // soil, n rho/(2 pi) with n = 3
+IecT4 = 1.5/Pi/kSoil*(Log[2*IecU] - 0.630);        // soil, 3 rho/(2 pi) (ln 2u - 0.630)
 // Conductor AC resistance and screen loss factor at conductor/screen temperatures thc/ths
 // (the 20 C values are those of Section 3).
 Macro IecAt
@@ -181,6 +181,7 @@ Resolution {
       PostOperation[Mag_Values]; PostOperation[The_Values];
       PostOperation[Mag_Fields]; PostOperation[Mag_Checks]; PostOperation[The_Fields];
       // References and the comparisons of this run (one "name value" per line).
+      // Names: Iec*/Ana* = IEC 60287 and analytical values; d* = difference (K or %).
       // [Q4.8] Peak |B| (mT) and |J| (A/mm2) in phase A, to compare linear and sigma(T).
       Print[{$Bmax*1e3}, Format "Bmax %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{$Jmax/1e6}, Format "Jmax %.10g", File StrCat[ResultDir,"/references.txt"]];
@@ -202,6 +203,9 @@ Resolution {
       Print[{AnaWdShare}, Format "AnaWdShare %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{dToneThick}, Format "dToneThick %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{dTthick},    Format "dTthick %.10g", File StrCat[ResultDir,"/references.txt"]];
+      // FE results: coupling iterations, hot spot - 90 C, surface - T_amb (K), heat through the
+      // surface / total losses (% = heat balance), Al resistivity rise at the hot spot (%), drop
+      // across the inner semicon (K), hot spot per phase and the differences between phases (K).
       Print[{$it},        Format "Nit %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{$Tc - TadmNKT}, Format "dTcNkt %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{$Ts - T_amb},   Format "dTsurf %.10g", File StrCat[ResultDir,"/references.txt"]];
@@ -213,6 +217,7 @@ Resolution {
       Print[{$TC}, Format "TcC %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{Fabs[$TB - $TC]}, Format "dTcBC %.10g", File StrCat[ResultDir,"/references.txt"]];
       Print[{Max[$TB, $TC] - $TA}, Format "dTcAlow %.10g", File StrCat[ResultDir,"/references.txt"]];
+      // [Q4.7] Mean ratio of successive increments (linear convergence rate of the coupling).
       Test[$nrate > 0] {
         Print[{$rsum/$nrate}, Format "ConvRate %.10g", File StrCat[ResultDir,"/references.txt"]];
       }

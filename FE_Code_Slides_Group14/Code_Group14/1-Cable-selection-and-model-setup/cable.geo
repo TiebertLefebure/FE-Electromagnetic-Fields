@@ -37,8 +37,8 @@ For p In {0:2}
     baseP = 2000 + p*1000 + k*20;   // tag offsets only keep entity numbers unique
     baseC = 5000 + p*1000 + k*20;
     lc = MeshFactor*((k <= 5) ? 0.0006 : 0.0015);
-    // 12 arcs: vertices at 0, 60, 120 ... deg = the nearest points of the neighbours
-    // in both trefoil and flat formations (merged by Coherence when touching).
+    // 12 arcs, a vertex every 30 deg: the vertices at 0, 60, 120 ... deg face the
+    // neighbouring cables in both trefoil and flat formation (merged by Coherence when touching).
     For q In {0:11}
       Point(baseP+q+1) = {cx[p]+R[k]*Cos(q*Pi/6), cy[p]+R[k]*Sin(q*Pi/6), 0, lc};
     EndFor
@@ -78,7 +78,8 @@ Curve Loop(90120) = {90111:90114};
 Plane Surface(90130) = {90120, 90020};
 Coherence;
 
-// Exact touching trefoil: the three inner jacket arcs enclose a soil pocket.
+// Exact touching trefoil: the three inner jacket arcs (curve tags of the loops above) enclose
+// a small soil pocket between the cables; it is added to the near soil.
 soilNear[] = {90030};
 If (JacketGap == 0 && Formation == 0)
   Curve Loop(90021) = {5149,5150,7145,7146,6141,6142};
