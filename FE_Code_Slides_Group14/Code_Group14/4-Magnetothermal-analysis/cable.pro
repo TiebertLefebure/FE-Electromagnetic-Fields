@@ -242,7 +242,8 @@ PostProcessing {
       { Name Tmax_A; Value { Term { Type Global; [ #6 ]; In GroundSurface; } } }
       { Name Tmax_B; Value { Term { Type Global; [ #7 ]; In GroundSurface; } } }
       { Name Tmax_C; Value { Term { Type Global; [ #8 ]; In GroundSurface; } } }
-      // [Q4.2] Heat leaving through the ground surface (W/m): equals the total losses.
+      // [Q4.2] Heat leaving through the ground surface (W/m): most of the total losses (QsFrac);
+      // the rest leaves through the fixed-temperature bottom.
       { Name SurfaceHeat; Value {
           Integral { [ hConv*({T} - T_amb) ]; In GroundSurface; Jacobian Sur; Integration I1; } } }
     }

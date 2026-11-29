@@ -39,7 +39,7 @@ the aluminium surface instead of on the semicon would change the capacitance by 
 \newcommand{\AnsTwoThree}{%
 The capacitance is converged already on the coarsest mesh (changes of order \(10^{-5}\)). The maximum
 field converges from below: it is \dEgap\,\% from the analytical value on the default mesh and \dEfine\,\% on the
-fine one (\Dofsgapfine\ complex unknowns). With linear elements the field is constant per triangle, so the error is
+fine one (\Dofsgapfine\ unknowns, real and imaginary parts counted separately). With linear elements the field is constant per triangle, so the error is
 concentrated at the conductor screen, where \(E\propto1/r\) is steepest: local refinement is needed there (and
 around a defect), not in the bulk of the insulation.}
 \newcommand{\AnsTwoFour}{%
@@ -135,7 +135,8 @@ proximity effect add \SkinFE\,\% (IEC 60287: \IecYsp\,\%) and the screen losses 
 \IecRac\ \(\Omega\)/km in total. The datasheet does not list an AC resistance.}
 \newcommand{\AnsThreeTen}{%
 For a balanced, symmetric three-phase system we define the positive-sequence inductance per phase
-from the stored magnetic energy, \(L=\int\nu|\hat{\mathbf b}|^2dA/(3\hat I^2)\); it includes the internal
+from the stored magnetic energy, \(L=\int\nu|\hat{\mathbf b}|^2dA/(3\hat I^2)\) with \(\nu=1/\mu_0\) the
+reluctivity; it includes the internal
 inductance and the reaction of the screen currents. It is \Lbase\ mH/km at 50 Hz and it does vary with frequency
 (\Lfdc\ mH/km at DC, \Lfhund\ mH/km at 500 Hz), because the induced screen and eddy currents oppose the flux more
 at higher frequency. For touching cables the FE gives \Ltouching\ mH/km, against \NktL\ mH/km from the NKT
@@ -180,7 +181,8 @@ non-conservative, because it removes the small thermal resistance \(1/h\) of the
 \newcommand{\AnsFourSix}{%
 The IEC 60287 calculation gives \IecTheta\,\(^\circ\)C at 350 A and an ampacity of \IecAmp\ A, which
 confirms the NKT rating with our material data. Our FE model gives \Tcnl\,\(^\circ\)C (\Tcnliso\,\(^\circ\)C with an
-isothermal surface) and an ampacity of \Amptrefoil\ A, so it predicts the admissible conductor temperature within a
+isothermal surface) and an ampacity of \Amptrefoil\ A (the current at which the coupled model reaches
+90\,\(^\circ\)C, found by a secant search on \(I^2\)), so it predicts the admissible conductor temperature within a
 few kelvin. The differences come from the convective ground surface (IEC assumes an isothermal one), the empirical
 IEC formula for the soil resistance of a trefoil against our full 2D conduction with mutual heating, the eddy losses
 included in our screens, and the 0.5 mm gap.}

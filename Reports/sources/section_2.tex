@@ -17,11 +17,13 @@ or one GetDP command in its \readme, and every number is printed by that run.
 \[
  \int_{\Omega}(\sigma+j\omega\varepsilon)\nabla\hat v\cdot\nabla w\,dA=\sum_k I_k\,w|_{\Gamma_k},
 \]
-with \(\varepsilon_r=2.5\), \(\sigma=10^{-18}\) S/m in XLPE (homogeneous, isotropic, frequency- and
+with \(\varepsilon=\varepsilon_0\varepsilon_r\), \(\varepsilon_0=8.854\cdot10^{-12}\) F/m, \(\varepsilon_r=2.5\), \(\sigma=10^{-18}\) S/m in XLPE (homogeneous, isotropic, frequency- and
 temperature-independent) and an infinitely long straight cable.
 
 \textbf{In the code.} XLPE regions 41--43 (\(r_i=7.8\) to \(r_o=15.8\) mm; plus the air void 44 in
-Q2.5); \(\hat v=26.944\angle(0,-120^\circ,+120^\circ)\) kV on the interfaces 101--103 and \(\hat v=0\)
+Q2.5); \(\hat v=V_p\angle(0,-120^\circ,+120^\circ)\) on the interfaces 101--103, with the peak phase
+voltage \(V_p=\sqrt2\,U_{LL}/\sqrt3=\sqrt2\cdot33/\sqrt3=26.944\) kV (\texttt{Vpeak} in
+\setupfile{parameters.pro}), and \(\hat v=0\)
 on 111--113, as constraint \texttt{ElectricScalarPotential} on the nodal function space
 \texttt{Hgrad\_v\_Ele} of the course formulation file (code guide below), whose weak form \texttt{Electrodynamics\_v} we use unchanged. The semicons are ideal equipotentials
 (Q2.2). The truncation holds for intact, grounded screens; a floating or broken screen, or the cable
@@ -43,13 +45,31 @@ physical groups 41--44, 101--113.}
 \begin{center}\input{figures/electric_domain.tex}
 \figcap{The insulation screen, held at 0 V by the earthed copper screen, confines the field: only the XLPE annulus between two electrodes is
 solved (one per phase); everything outside it is left out exactly.}\end{center}
-The semicons act as ideal electrodes because \(\sigma_{\rm sc}=2\cdot10^{-3}\) S/m \(\gg\omega\varepsilon=6\cdot10^{-9}\)
-S/m: the charging current density (\AnaJd\ A/m\textsuperscript2) crossing 0.4 mm of semicon is what drops the
+The semicons act as ideal electrodes because \(\sigma_{\rm sc}=2\cdot10^{-3}\) S/m \(\gg\omega\varepsilon=\omega\varepsilon_0\varepsilon_r
+=2\pi\cdot50\cdot8.854\cdot10^{-12}\cdot2.5=6.95\cdot10^{-9}\) S/m: the charging current density (\AnaJd\ A/m\textsuperscript2) crossing 0.4 mm of semicon is what drops the
 \AnaDrop\ mV. With the voltage on the aluminium surface (7.4 mm) instead of the semicon (7.8 mm),
 \(C'\) would be \AnaCbare\ \(\mu\)F/km. The gap and touching cases (both FE, same mesh rules) agree up to
 triangulation noise: the screens decouple the three annuli, so moving a cable does not change its
 insulation field. Not modelled: screen roughness and eccentricity (the interfaces are circular,
 concentric and smooth, drawn as 12 arcs).
+
+\textbf{How the numbers are computed} (\efile; \(t_{\rm sc}=0.4\) mm, \(r_{\rm Al}=7.4\) mm; gap/touching from
+the two FE runs, \texttt{Reports/collect\_values.py}). For a long coaxial annulus between \(r_i=7.8\) and
+\(r_o=15.8\) mm at voltage \(V_p\), Gauss's law gives \(E(r)=V_p/(r\ln(r_o/r_i))\) and
+\(C'=2\pi\varepsilon/\ln(r_o/r_i)\) (assignment eq.~13). The charging current density that crosses the semicon
+is the displacement current density at the conductor screen, \(J_d=\omega\varepsilon E(r_i)\), and it drops a
+voltage \(\Delta V=J_dt_{\rm sc}/\sigma_{\rm sc}\) over the semicon (Ohm's law, \(\mathbf J=\sigma\mathbf E\)):
+\begin{gather*}
+E(r_i)=\frac{V_p}{r_i\ln(r_o/r_i)}=\frac{26.944\text{ kV}}{7.8\text{ mm}\cdot\ln(15.8/7.8)}=\AnaEi\text{ kV/mm},\\
+J_d=\omega\varepsilon E(r_i)=6.95\cdot10^{-9}\cdot4.894\cdot10^{6}=\AnaJd\text{ A/m}^2,\\
+\Delta V=\frac{J_d\,t_{\rm sc}}{\sigma_{\rm sc}}=\frac{0.0340\cdot0.4\cdot10^{-3}}{2\cdot10^{-3}}=6.8\text{ mV},\qquad
+\frac{\Delta V}{V_p}=\frac{6.8\cdot10^{-3}}{26\,944}=2.5\cdot10^{-7},\\
+C'=\frac{2\pi\varepsilon_0\varepsilon_r}{\ln(15.8/7.8)}=\AnaC\ \mu\text{F/km},\qquad
+C'_{\rm bare}=\frac{2\pi\varepsilon_0\varepsilon_r}{\ln(15.8/7.4)}=\AnaCbare\ \mu\text{F/km},\\
+100\Big(\frac{C'_{\rm bare}}{C'}-1\Big)=\dCbare\,\%,\qquad
+\Big|100\Big(\frac{\Cgap}{\Ctouching}-1\Big)\Big|=\dCtouch\,\%,\\
+100\Big(\frac{E_{\max,\rm gap}}{E_{\max,\rm touch}}-1\Big)=100\Big(\frac{\Egap}{\Etouching}-1\Big)=\dEtouch\,\%.
+\end{gather*}
 
 \codeguide{\setupfile{parameters.pro}: \texttt{JacketGap}, \texttt{tSemiIn}, \texttt{tSemiOut}.}
 {Gmsh: \textbf{Geometry > Jacket gap} = 0, \textbf{Run}. \runall: cases \texttt{gap}, \texttt{touching}.}
@@ -60,19 +80,35 @@ concentric and smooth, drawn as 12 arcs).
 \answer{\AnsTwoThree}
 \begin{center}\small
 \begin{tabular}{@{}rrrr@{}}\toprule
-Target \(h\) near the cables [mm] & Complex DoFs & \(E_{\max}\) [kV/mm] & \(C'\) [\(\mu\)F/km]\\\midrule
+Target \(h\) near the cables [mm] & DoFs (GetDP log) & \(E_{\max}\) [kV/mm] & \(C'\) [\(\mu\)F/km]\\\midrule
 0.500 (MeshFactor 2) & \Dofsgapcoarse & \Egapcoarse & \Cgapcoarse\\
 0.250 (MeshFactor 1) & \Dofsgap & \Egap & \Cgap\\
 0.125 (MeshFactor 0.5) & \Dofsgapfine & \Egapfine & \Cgapfine\\\midrule
 Analytical, \(V_p/(r_i\ln(r_o/r_i))\) and \(2\pi\varepsilon/\ln(r_o/r_i)\) & & \AnaEi & \AnaC\\\bottomrule
 \end{tabular}
 \end{center}
+\textbf{How the table is computed.} \(h=0.25\text{ mm}\times\texttt{MeshFactor}\) (\texttt{Field[1]}). DoFs: ``Dofs'' of the GetDP log \(=2\times\) the nodes without a Dirichlet condition (real and
+imaginary part of \(\hat v\); also the figure's axis). \(E_{\max}\): largest triangle value of \(|\nabla\hat v|\)
+(\texttt{em}, register \#1), \(\times10^{-6}\) for kV/mm. \(C'\): from the stored electric energy. The time-averaged
+energy per unit length of a capacitor is \(W=\tfrac14C'|\hat V|^2\) and also \(W=\tfrac14\int\varepsilon|\hat{\mathbf E}|^2dA\),
+so, summed over the three phases (all at \(|\hat V_k|=V_p\)),
+\[
+C'_{\rm energy}=\frac{\int_{\Omega}\varepsilon|\nabla\hat v|^2\,dA}{3V_p^2}\quad(\Omega:\ \text{the three XLPE annuli};\ \times10^9\ \text{for F/m to }\mu\text{F/km};\ \texttt{C\_energy}).
+\]
+Analytical row and the
+deviation in the answer (\texttt{dEana}), with \(V_p=26.944\) kV, \(\ln(r_o/r_i)=\ln(15.8/7.8)=0.7059\):
+\begin{gather*}E_i=\frac{V_p}{r_i\ln(r_o/r_i)}=\frac{26.944\text{ kV}}{7.8\text{ mm}\cdot0.7059}=\AnaEi\text{ kV/mm},\qquad
+100\Big(\frac{E_{\max}}{E_i}-1\Big),\\
+C'=\frac{2\pi\varepsilon_0\varepsilon_r}{\ln(r_o/r_i)}=\frac{2\pi\cdot8.854\cdot10^{-12}\cdot2.5}{0.7059}=1.9703\cdot10^{-10}\text{ F/m}=\AnaC\ \mu\text{F/km}.
+\end{gather*}
 \begin{center}\def\figw{0.9\linewidth}\def\figh{4.6cm}
 \input{figures/style.tex}\input{figures/convergence.tex}\end{center}
 \(E_{\max}\) converges from below because the element touching the conductor screen reports the
 field at its centroid, slightly inside the steep \(1/r\) profile. The capacitance is an energy
-integral, which converges much faster than a local field. Around the defect of Q2.5 the mesh is
-refined to \(r_{\rm void}/8\).
+integral, which converges much faster than a local field: for the Galerkin solution \(\hat v_h\) the error
+\(e=\hat v-\hat v_h\) is orthogonal to the FE space, so (with \(\sigma\ll\omega\varepsilon\))
+\(\int\varepsilon|\nabla\hat v|^2=\int\varepsilon|\nabla\hat v_h|^2+\int\varepsilon|\nabla e|^2\): the energy error is the
+\emph{square} of the field error.
 
 \codeguide{\setupfile{parameters.pro}: \texttt{MeshFactor}; \setupfile{cable.geo}: \texttt{Field[1]}.}
 {Gmsh: \textbf{Mesh > Mesh factor} = 2, 1, 0.5, \textbf{Run}. \runall: cases \texttt{coarse}, \texttt{gap}, \texttt{fine}.}
@@ -94,6 +130,13 @@ Insulation screen, \(r_o=15.8\) mm & \AnaEorms & 4\\\bottomrule
 \input{figures/style.tex}\input{figures/radial_limits.tex}
 \figcap{RMS field across the healthy XLPE, \(E_{\rm rms}(r)=V_{\rm ph}/(r\ln(r_o/r_i))\), with the two design
 limits.}\end{center}
+\textbf{How the table is computed} (\texttt{AnaEirms}, \texttt{AnaEorms}): \(E_i\) of Q2.3 with the RMS phase voltage
+\(U_0=33/\sqrt3=19.05\) kV; FE curve: \texttt{em} on 1600 segments of phase A's \(+x\) radius (\texttt{radial\_field\_A.txt}), \(/\sqrt2\).
+\begin{gather*}
+E_{\rm rms}(r_i)=\frac{19.05\text{ kV}}{7.8\text{ mm}\cdot0.7059}=\AnaEirms\text{ kV/mm},\quad
+E_{\rm rms}(r_o)=\frac{19.05\text{ kV}}{15.8\text{ mm}\cdot0.7059}=\AnaEorms\text{ kV/mm},\\
+\frac{\AnaEirms}{8}=\frac{\AnaEorms}{4}=0.43.
+\end{gather*}
 This checks the stress design only; it does not establish lifetime.
 
 \codeguide{\efile: \texttt{em}, register \#1, \texttt{Emax}.}{\textbf{Run}.}
@@ -103,8 +146,9 @@ This checks the stress design only; it does not establish lifetime.
 \assignmentquestion{\QuestionTwoFive}
 \answer{\AnsTwoFive}
 \textbf{Defect (assumption).} A cavity from cross-linking by-products or a contaminant, on phase A's
-\(+x\) radius; air at 1 bar with \(\sigma=10^{-15}\) S/m before discharge; mesh refined to
-\(r_{\rm void}/8\) at its edge.
+\(+x\) radius; air at 1 bar with \(\sigma=10^{-15}\) S/m before discharge. As Q2.3 showed, the field error
+sits where the field varies fastest, so the mesh is refined around the void to \(r_{\rm void}/8\)
+(\texttt{lcV} \(=\texttt{MeshFactor}\cdot r_{\rm void}/8=0.25/8=0.031\) mm on the default mesh, Gmsh Ball field).
 
 \textbf{2D versus 3D.} For a small inclusion in a uniform field \(E_0\), the internal field is
 \(2\varepsilon_X/(\varepsilon_X+1)E_0\) for a cylinder and \(3\varepsilon_X/(2\varepsilon_X+1)E_0\) for a sphere
@@ -120,6 +164,24 @@ Phase-A capacitance with void [\(\mu\)F/km] & \Cqdefect\ (healthy \Cqgap)\\
 Fine-mesh check: mean / maximum field in the void [kV/mm] & \Vmeandefectfine\ / \Edefectfine\\\bottomrule
 \end{tabular}
 \end{center}
+\textbf{How the table is computed} (void centre \(r_v=8.8\) mm; \(A_{\rm void}\) = meshed void area, region 44;
+\(E_{\max}\) as in Q2.3; fine check: \texttt{MeshFactor} 0.5). The void breaks the symmetry of phase A, so its
+capacitance is taken from the current that phase A's electrode supplies. Testing the weak form of Q2.1 with
+\(w=\hat v/\hat V_A\) (1 on the conductor screen, 0 on the insulation screen) leaves only that electrode current
+on the right-hand side, \(I_A=\frac1{\hat V_A}\int_{\Omega_A}(\sigma+j\omega\varepsilon)\nabla\hat v\cdot\nabla\hat v\,dA\);
+its capacitive part is \(j\omega C'_A\hat V_A\), so
+\[
+C'_A=\frac1\omega\Im\frac{I_A}{\hat V_A}\quad(\Omega_A:\ \text{regions 41 and 44}).
+\]
+The field estimates:
+\begin{gather*}
+E_0=\frac{V_p}{r_v\ln(r_o/r_i)}=\frac{26.944}{8.8\cdot0.7059}=\AnaEzero\text{ kV/mm},\quad
+\frac{2\varepsilon_X}{\varepsilon_X+1}=\frac{5}{3.5}=\AnaVoidFactor,\\
+\frac{3\varepsilon_X}{2\varepsilon_X+1}=\frac{7.5}{6}=\AnaSphereFactor,\quad
+\AnaVoidFactor\cdot\AnaEzero=\AnaEvoid\text{ kV/mm}.
+\end{gather*}
+\[\bar E_{\rm void}=\frac{\int_{\rm void}|\hat{\mathbf E}|\,dA}{A_{\rm void}}=\Vmeandefect\text{ kV/mm},\qquad
+\frac{\bar E_{\rm void}}{E_0}=\frac{\Vmeandefect}{\AnaEzero}=\VoidRatio.\]
 \begin{center}\def\figw{0.9\linewidth}\def\figh{5cm}
 \input{figures/style.tex}\input{figures/radial_defect.tex}\end{center}
 \begin{center}\includegraphics[width=0.3\linewidth,trim=150 0 150 0,clip]{e_field_defect.png}\hfill
@@ -136,6 +198,15 @@ Schumann fit [VSSUT]; Paschen's law gives \AnaEbPaschen\ [Bean]. The void field 
 is below \(U_0=19\) kV. The discharges erode the cavity wall and grow electrical trees; a routine
 partial-discharge test would reject this cable.
 
+\textbf{How the breakdown numbers are computed} (\(d=2r_{\rm void}=0.05\) cm, \(p=101.325\) kPa,
+\(\delta=p/101.325=1\), \(pd=5.066\) kPa\,cm, \(k=\ln\big(A/\ln(1+1/\gamma)\big)=3.411\); \(E_b=V_b/d\); inception
+with the mean void field):
+\begin{gather*}
+E_b=\frac{24.22\,\delta d+6.08\sqrt{\delta d}}{d}=\frac{(1.211+1.360)\text{ kV}}{0.5\text{ mm}}=\AnaEb\text{ kV/mm},\\
+\frac{Bpd}{(\ln(pd)+k)\,d}=\frac{2737.5\cdot5.066\text{ V}}{(1.623+3.411)\cdot0.5\text{ mm}}=\AnaEbPaschen\text{ kV/mm},\quad
+\frac{U_0E_b}{\bar E_{\rm void}}=\frac{19.05\cdot\AnaEb}{\Vmeandefect}=\PdInception\text{ kV}.
+\end{gather*}
+
 \codeguide{\setupfile{parameters.pro}: \texttt{Flag\_Defect}, \texttt{rVoid}, \texttt{rVoidPos}, \texttt{epsVoid}.
 \setupfile{cable.geo}: void circle, hole in XLPE\_A, Ball field.}
 {Gmsh: \textbf{Geometry > Insulation defect} = Air void, \textbf{Run} (remeshes).}
@@ -148,24 +219,48 @@ partial-discharge test would reject this cable.
 values in the answer are analytical; the FE gives \(|\hat{\mathbf J}_d|=\)\,\JdFE\ A/m\textsuperscript2 (map maximum)
 and \(|\hat{\mathbf J}_c|=\)\,\JcFE\ A/m\textsuperscript2 at the conductor screen.
 
-\textbf{Ratio \(\sigma/(\omega\varepsilon)\) at 50 Hz.} XLPE and PE \(\approx10^{-10}\), air in the void
-(\(10^{-15}\) S/m) \(\approx4\cdot10^{-7}\); semicons \(2\cdot10^{-3}/6\cdot10^{-9}\approx3\cdot10^{5}\), metals
-\(\approx10^{16}\), soil \(10^{-2}/2.8\cdot10^{-8}\approx4\cdot10^{5}\).
+\textbf{How the numbers are computed} (\(\omega\varepsilon=6.95\cdot10^{-9}\) S/m, Q2.2; analytical at \(E_i=\)\,\AnaEi\
+kV/mm, FE maxima of \texttt{jd} and \texttt{jm}, registers \#2 and \#3, at \(E_{\max}=\)\,\Egap\ kV/mm):
+\begin{gather*}
+\omega\varepsilon E_i=6.95\cdot10^{-9}\cdot4.894\cdot10^{6}=\AnaJd,\quad
+\sigma E_i=10^{-18}\cdot4.894\cdot10^{6}=\AnaJc,\\
+\omega\varepsilon E_{\max}=\JdFE,\quad \sigma E_{\max}=\JcFE\text{ A/m}^2.
+\end{gather*}
+Ratio \(\sigma/(\omega\varepsilon_0\varepsilon_r)\) at 50 Hz (\(\varepsilon_r\): XLPE 2.5, PE 2.25, air 1, semicon 2.5 as XLPE, metals
+1, soil 10; \(\sigma_{\rm Al}=3.544\cdot10^{7}\) S/m from the NKT DC resistance, Section 1):
+\begin{gather*}
+\text{XLPE }\frac{10^{-18}}{6.95\cdot10^{-9}}=\AnaRatio,\quad
+\text{PE }\frac{10^{-18}}{6.26\cdot10^{-9}}=1.6\cdot10^{-10},\quad
+\text{air }\frac{10^{-15}}{2.78\cdot10^{-9}}=3.6\cdot10^{-7},\\
+\text{semicon }\frac{2\cdot10^{-3}}{6.95\cdot10^{-9}}=2.9\cdot10^{5},\quad
+\text{soil }\frac{10^{-2}}{2.78\cdot10^{-8}}=3.6\cdot10^{5},\\
+\text{Al }\frac{3.544\cdot10^{7}}{2.78\cdot10^{-9}}=1.3\cdot10^{16},\quad
+\text{Cu }\frac{5.80\cdot10^{7}}{2.78\cdot10^{-9}}=2.1\cdot10^{16}.
+\end{gather*}
 
 \textbf{Electrode current.} Testing the weak form with the FE function \(\hat v/\hat V\) (1 on the
-conductor screen, 0 on the insulation screen) gives the current per phase,
+conductor screen, 0 on the insulation screen; as for the void in Q2.5) gives the current per phase,
 \(I=\frac1{\hat V}\int(\sigma+j\omega\varepsilon)\nabla\hat v\cdot\nabla\hat v\,dA\). Locally, linear elements
 leave a jump in the normal current across element edges that shrinks with \(h\). The analytical
 charging current, \(I_{ch}=\omega C'U_0\) with \(C'=\)\,\AnaC\ \(\mu\)F/km and \(U_0=U_{LL}/\sqrt3=19.05\) kV,
 is \AnaIch\ A/km RMS, and \(\Re I/\Im I=\)\,\IratioFE\(\,=\sigma/(\omega\varepsilon)\). It is a
-radial current, not the 350 A load current.
+radial current, not the 350 A load current. In numbers (\(I\): \texttt{electrode\_current\_A.dat}, A/m peak; FE
+current \texttt{IchFE} with the charge capacitance \(C'_q=\Im(I/\hat V)/\omega=\)\,\Cqgap\ \(\mu\)F/km of the healthy
+phase A; \texttt{dCcharge} compares it with the energy capacitance \(C'_{\rm energy}\) of Q2.3):
+\begin{gather*}
+I_{ch}=\omega C'U_0=2\pi\cdot50\cdot0.19703\cdot10^{-6}\cdot19\,053=\AnaIch\text{ A/km},\quad
+I_{ch,\rm FE}=\omega C'_qU_0=\IchFE\text{ A/km},\\
+100\Big(\frac{C'_q}{C'_{\rm energy}}-1\Big)=\dCcharge\,\%.
+\end{gather*}
 
 \begin{center}\begin{minipage}[c]{0.36\linewidth}\centering
 \includegraphics[width=\linewidth,trim=150 0 150 0,clip]{e_jdisp.png}\end{minipage}\hfill
 \begin{minipage}[c]{0.6\linewidth}\def\figw{0.93\linewidth}\def\figh{5cm}
 \input{figures/style.tex}\input{figures/currents_radial.tex}\end{minipage}
 \figcap{Left: \(|\hat{\mathbf J}_d|\) [A/m\textsuperscript2] in the healthy XLPE (with void: Q2.5). Right: both
-densities along the phase-A radius; displacement exceeds conduction by ten orders of magnitude.}\end{center}
+densities along the phase-A radius, \(\omega\varepsilon|\hat E|\) and \(\sigma|\hat E|\) with the FE \(|\hat E|\) of Q2.4
+(\(6.95\cdot10^{-3}\) and \(10^{-12}\) A/m\textsuperscript2 per kV/mm); displacement exceeds conduction by ten orders of
+magnitude (\(1/\AnaRatio\)).}\end{center}
 
 \codeguide{\efile: \texttt{jd}, \texttt{I}; \texttt{jm} of the course post-processing.}{\textbf{Run}.}
 {\texttt{res/displacement\_current.pos}, \texttt{res/conduction\_current.pos},
@@ -184,7 +279,17 @@ FE, charge \(\Im(I/U)/\omega\), phase A & \Cqgap\\
 NKT datasheet (maximum) & 0.22\\\bottomrule
 \end{tabular}
 \end{center}
-Our value is \dCnkt\,\% below the NKT maximum, consistent with manufacturing tolerances and our
+\textbf{How the table is computed} (analytical: Q2.2/Q2.3; energy formula: Q2.3; charge formula: Q2.5--Q2.6;
+\(\Omega\): the three XLPE annuli, \(\Omega_A\): phase A; \(\times10^9\) for F/m to \(\mu\)F/km; quantities
+\texttt{C\_energy}, \texttt{C\_charge}):
+\begin{gather*}
+C'_{\rm energy}=\frac{\int_{\Omega}\varepsilon|\nabla\hat v|^2dA}{3V_p^2}=\Cgap\ \mu\text{F/km},\qquad
+100\Big(\frac{C'_{\rm energy}}{0.22}-1\Big)=\dCnkt\,\%,\\
+C'_{\rm charge}=\frac1\omega\Im\frac{I_A}{\hat V_A}
+=\frac1\omega\Im\int_{\Omega_A}\frac{(\sigma+j\omega\varepsilon)\nabla\hat v\cdot\nabla\hat v}{\hat V_A^2}dA=\Cqgap\ \mu\text{F/km}.
+\end{gather*}
+The other frequencies are the same run with \texttt{Freq} = 5, 500, 5000 Hz.
+Our value differs by \dCnkt\,\% from the NKT maximum, consistent with manufacturing tolerances and our
 semicon-thickness assumption. The FE values at 5, 50, 500, 5000 Hz are \Cffive, \Cgap, \Cfhund,
 \Cfthou\ \(\mu\)F/km. Real XLPE has a slightly frequency-dependent \(\varepsilon\) and
 \(\tan\delta\approx4\cdot10^{-3}\) [\v{S}u\'{c}urovi\'{c}], not modelled.
@@ -206,11 +311,34 @@ The outer semicon moves out 1 mm into the assumed inner filler; the Cu ring and 
 \(C'\) analytical / FE [\(\mu\)F/km] & \AnaC\ / \Cgap & \AnaCthick\ / \Cthick\\\bottomrule
 \end{tabular}
 \end{center}
+\textbf{How the table is computed} (8 mm column: Q2.3; 9 mm: same formulas with \(r_o=16.8\) mm,
+\(\ln(16.8/7.8)=0.7673\); changes in the answer from the FE runs, \texttt{Reports/collect\_values.py}):
+\begin{gather*}
+E_i=\frac{26.944}{7.8\cdot0.7673}=\AnaEithick\text{ kV/mm},\quad
+C'=\frac{2\pi\cdot8.854\cdot10^{-12}\cdot2.5}{0.7673}=\AnaCthick\ \mu\text{F/km},\\
+100\Big(\frac{\Ethick}{\Egap}-1\Big)=\dEthick\,\%,\quad
+100\Big(\frac{\Cthick}{\Cgap}-1\Big)=\dCthick\,\%.
+\end{gather*}
 \begin{center}\def\figw{0.85\linewidth}\def\figh{4.6cm}
 \input{figures/style.tex}\input{figures/radial_thick.tex}\end{center}
-In our equivalent geometry the filler
-and XLPE have the same thermal resistivity, so heat flow is unchanged; a real redesign that keeps
-the filler grows the cable by 2 mm and raises \(T_1\) by \dToneThick\,\% (\(\approx\)\dTthick\ K at 350 A).
+\textbf{Thermal side effect.} In our equivalent geometry the filler and XLPE have the same thermal resistivity
+(3.5 K\,m/W, Section 1), so moving the outer semicon into the filler leaves the heat flow unchanged. A real
+redesign that keeps the filler grows the cable by 2 mm. Its cost can be estimated with the steady conduction
+resistance per unit length of a cylindrical layer, from Fourier's law \(q=-\kappa\,dT/dr\) with
+\(q=W/(2\pi r)\) [UNCC, eq.~19], here from the conductor (\(r_{\rm Al}=7.4\) mm) to the Cu ring
+(\(r_{\rm Cu}=17.4\) mm, 18.4 mm with thicker XLPE), \(\rho=3.5\) K\,m/W:
+\begin{gather*}
+T_1=\frac{\rho}{2\pi}\ln\frac{r_{\rm Cu}}{r_{\rm Al}}=\frac{3.5}{2\pi}\ln\frac{17.4}{7.4}=\IecTone\text{ K\,m/W},\quad
+T'_1=\frac{3.5}{2\pi}\ln\frac{18.4}{7.4}=0.507\text{ K\,m/W},\\
+100\Big(\frac{T'_1}{T_1}-1\Big)=\dToneThick\,\%.
+\end{gather*}
+With the only loss known at this point, the DC loss of the conductor (\(R_{DC}=0.164\) \(\Omega\)/km at
+20\,\(^\circ\)C, Section 1), the extra temperature rise of the conductor is
+\[
+\Delta\theta=(T'_1-T_1)\,I^2R_{DC}=0.0311\cdot350^2\cdot0.164\cdot10^{-3}=0.62\text{ K},
+\]
+a lower bound: skin effect, screen losses and the rise of \(R\) with temperature (\(\sigma(T)\), Section 1)
+all increase the loss.
 
 \codeguide{\setupfile{parameters.pro}: \texttt{tXLPE}.}{Gmsh: \textbf{Geometry > XLPE thickness} = 0.009, \textbf{Run}.
 \runall: case \texttt{thick}.}{\texttt{max\_field\_kV\_mm.dat}, \texttt{radial\_field\_A.txt}.}
@@ -220,6 +348,7 @@ the filler grows the cable by 2 mm and raises \(T_1\) by \dToneThick\,\% (\(\app
 \textbf{[VSSUT]} Veer Surendra Sai University of Technology, \refurl{https://www.vssut.ac.in/lecture_notes/lecture1423723357.pdf}{\emph{High Voltage Engineering}, lecture notes, Module I}, \S1.7, PDF p.~11: \(V_b=24.22\,\delta d+6.08\sqrt{\delta d}\) kV (\(d\) in cm, \(\delta\) relative air density).
 \textbf{[Bean]} I.A.~Bean, C.S.~Adams, T.E.~Weber, ``HVDC surface flashover in compressed air for various dielectrics'', \refurl{https://arxiv.org/abs/2006.12615}{arXiv:2006.12615} (2020), eqs.~(1)--(2): Paschen's law \(V_b=Bpd/(\ln(pd)+k)\), air \(A=112.5\) (kPa\,cm)\(^{-1}\), \(B=2737.5\) V/(kPa\,cm), \(\gamma=0.025\).
 \textbf{[Eskom]} \refurl{https://www.etenders.gov.za/home/Download/?blobName=b55b97a6-fb2e-492f-8eb0-01bc9574c555.pdf\&downloadedFileName=240-56030625_Specificatin+for+HV+XLPE+cables+and+accessories.pdf}{Eskom 240-56030625 Rev.~3}, \S3.3\,i), p.~7: radial stress at \(U_0\) \(\le8.0\) kV/mm at the conductor screen and \(\le4.0\) kV/mm at the insulation screen (44--132 kV cables).
+\textbf{[UNCC]} A.A.~Nche, \refurl{https://ninercommons.charlotte.edu/record/695/files/AkumawahNche_uncc_0694N_11459.pdf}{\emph{Temperature modeling and control algorithm for high voltage underground cables}}, MSc thesis, Univ.\ of North Carolina at Charlotte (2017), eq.~(19), p.~21 (\(T_1=\frac{\rho}{2\pi}\ln(D_{oi}/d_c)\)).
 \textbf{[\v{S}u\'{c}urovi\'{c}]} XLPE \(\varepsilon_r=2.5\), \(\tan\delta=0.004\) for 19/33 kV cables (full reference: Section 1).
 Local \href{../NMES_Assignment_2026.pdf}{assignment} (eqs.~2--6, 13) and
 \href{../Datasheet NKT 33 kV single core cable XLPE-AL.pdf}{NKT datasheet}. Material sources: Section 1.

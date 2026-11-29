@@ -19,13 +19,22 @@ model (default). Every case is a ONELAB setting in Gmsh or one GetDP command in 
 course formulation calls \verb|sigma[]| without arguments, so after each thermal solve the metal
 temperature is stored as field 1 (\verb|StoreInField|) and \verb|sigma[]| reads it at each integration
 point (\verb|ScalarField[XYZ[]]{1}|), with \(\alpha_{\rm Al}=0.0039\) and \(\alpha_{\rm Cu}=0.00386\) K\(^{-1}\).
+At 20\,\(^\circ\)C (Section 1): \(\sigma_{\rm Al}=1/(R_{20}\pi r_c^2)=3.544\cdot10^7\) S/m (\(R_{20}=0.164\) \(\Omega\)/km,
+\(r_c=7.4\) mm), \(\sigma_{\rm Cu}=1/(1.7241\cdot10^{-8})=5.800\cdot10^7\) S/m.
 
 \begin{center}\input{figures/coupling.tex}
 \figcap{One coupled step: the complex magnetic solution gives a real, time-averaged heat source; the
 temperature updates \(\sigma\); the loop repeats until the temperature stops changing (Q4.7).}\end{center}
-\textbf{Neglected heat sources.} Dielectric loss \(\omega C U_0^2\tan\delta=\)\,\AnaWd\ W/m per phase
-(\(\tan\delta=4\cdot10^{-3}\) [\v{S}u\'{c}urovi\'{c}]), \AnaWdShare\,\% of the conductor loss; IEC 60287 neglects it for XLPE
-below \(U_0=127\) kV [Jicable]. Eddy currents in
+\textbf{Neglected heat sources.} The loss angle \(\delta\) of a real dielectric makes the charging current
+of Section 2 slightly resistive; the dielectric loss per phase is [KTH]
+\[
+ C=\frac{2\pi\varepsilon_0\varepsilon_r}{\ln(r_o/r_i)}=\AnaC\ \mu\text{F/km},\quad
+ W_d=\omega CU_0^2\tan\delta=\AnaWd\ \text{W/m},\quad
+ \frac{W_d}{P_c/3}=\frac{\AnaWd}{\PcPhase}=0.45\,\%,
+\]
+with \(\varepsilon_r=2.5\), XLPE radii \(r_i=7.8\), \(r_o=15.8\) mm (\(C\): Q2.7), \(U_0=33/\sqrt3\) kV,
+\(\tan\delta=4\cdot10^{-3}\) [\v{S}u\'{c}urovi\'{c}], against the Joule loss of one conductor at 20\,\(^\circ\)C,
+\(P_c/3=\)\,\PcPhase\ W/m (Q3.8); at the operating temperature the conductor loss is even larger. IEC 60287 neglects it for XLPE below \(U_0=127\) kV [Jicable]. Eddy currents in
 soil and semiconductors are zero in the magnetic model (Section 3).
 
 \codeguide{\tfile: \texttt{Hgrad\_T}, \texttt{Thermal\_T}, functions \texttt{kappa}, \texttt{Tmetal}, \texttt{Store\_T};
@@ -37,20 +46,32 @@ soil and semiconductors are zero in the magnetic model (Section 3).
 \assignmentquestion{\QuestionFourTwo}
 \answer{\AnsFourTwo}
 The ground surface (group 130) is 1.0 m above the trefoil centre; the bottom is group 132. The
-sides have zero flux because, far from the cables, the heat flows vertically. \(h\) is an assumption: natural convection over a warm horizontal surface with
-\(\Delta T\approx2\) K gives \(h_c\approx1.7\,\Delta T^{1/3}\approx2\) W/(m\(^2\)K) (\(\mathrm{Nu}=0.14\,\mathrm{Ra}^{1/3}\) [Lienhard, eq.~8.35], air at 15\,\(^\circ\)C), linearised radiation of a surface
-with emissivity 0.95 adds \(4\varepsilon\sigma T^3=\)\,\Hrad\ [Lienhard, eq.~2.31], and wind raises the convective part; 10 is a
-round mid value. Q4.5 varies \(h\) from 5 to 20 and compares
-with \(T=T_{\rm amb}\). Of the \Ptnl\ W/m generated, \QsFrac\,\% leaves through the
-surface, the rest through the bottom.
+sides have zero flux because, far from the cables, the heat flows vertically. \(h\) is an assumption [Lienhard, eqs.~8.35, 2.31]:
+\[
+ \mathrm{Nu}_L=\frac{h_cL}{k}=0.14\,\mathrm{Ra}_L^{1/3}\,\frac{1+0.0107\,\mathrm{Pr}}{1+0.01\,\mathrm{Pr}}
+ \Rightarrow h_c\approx1.7\,\Delta T^{1/3}\approx2,\quad
+ h_{\rm rad}=4\varepsilon\sigma_{\rm SB}T^3=\Hrad\ \text{W/(m}^2\text{K)},
+\]
+with \(\mathrm{Ra}_L=g\beta\Delta TL^3/(\nu a)\ge10^7\) (\(L\gtrsim0.35\) m), air at 15\,\(^\circ\)C interpolated between 280 and
+290 K in [Lienhard, Table A.6] (\(k=0.0255\) W/(m\,K), \(\nu=1.47\cdot10^{-5}\), \(a=2.07\cdot10^{-5}\) m\(^2\)/s,
+\(\mathrm{Pr}=0.708\), so the Pr factor is 1.0005; \(\beta=1/T\)), \(\Delta T\approx2\) K, \(\varepsilon=0.95\), \(T=288.15\) K. Wind raises the convective part; 10 is a round mid value. Q4.5 varies \(h\) from 5 to 20 and compares
+with \(T=T_{\rm amb}\).
+
+\textbf{Where the heat goes.} \(P_c\) and \(P_s\) are the Joule losses \(\int|\hat{\mathbf j}|^2/(2\sigma)\,\mathrm dA\)
+in the three conductors and in the three screens, from the coupled \(\sigma(T)\) solution:
+\(P_c+P_s=\Pcnl+\Psnl=\Ptnl\) W/m. \(\Gamma_s\) is the ground surface (group 130), and
+\(Q_s=\int_{\Gamma_s}h(T-T_{\rm amb})\,\mathrm dx\) is the heat per metre of cable that leaves through it:
+\(Q_s/(P_c+P_s)=\QsFrac\,\%\). The rest leaves through the bottom.
 
 \begin{center}\input{figures/domain.tex}
 \figcap{Thermal domain and boundary conditions (not to scale); the EM box is a sub-domain of the same mesh.}\end{center}
-The net heat source is \(\approx\)80 W/m, and its actual sink, the ground surface, is 1 m away, so the
+The net heat source is \(\approx\)\,\Ptnl\ W/m, and its actual sink, the ground surface, is 1 m away, so the
 domain must contain the surface and the deep soil. On the one mesh, \(p\) is evaluated on the very
 elements where \(T\) is solved. Outside the EM box, elements grow by 15 cm per metre (Gmsh MathEval
-field), so the extra 800 m\textsuperscript2 of soil costs few elements:
-\MDofsnl\ complex magnetic and \TDofsnl\ real thermal unknowns.
+field 2), \(h_{\rm mesh}=\text{MeshFactor}\,(0.035+0.15\,(r-0.3))\) m with \(r\) the distance from the trefoil
+centre (\(\approx3\) m at \(r=20\) m), so the extra \(40\times20\approx800\) m\textsuperscript2 of soil costs few elements:
+\MDofsnl\ magnetic unknowns (real and imaginary parts counted separately) and \TDofsnl\ thermal unknowns
+(GetDP log).
 
 \begin{center}\includegraphics[width=0.75\linewidth,trim=280 438 280 438,clip]{mesh_domain_edges.png}\end{center}
 
@@ -63,21 +84,25 @@ field), so the extra 800 m\textsuperscript2 of soil costs few elements:
 \assignmentquestion{\QuestionFourThree}
 \answer{\AnsFourThree}
 \begin{center}\small
-\begin{tabular}{@{}lrrr@{}}\toprule
-\(\sigma(T)\) model & \(T_{\max}\) [\(^\circ\)C] & surface \(T_{\max}\) [\(^\circ\)C] & iterations\\\midrule
-MeshFactor 2 & \Tcnlcoarse & \Tsnlcoarse & \Nitnlcoarse\\
-MeshFactor 1 (default) & \Tcnl & \Tsnl & \Nitnl\\
-MeshFactor 0.5 & \Tcnlfine & \Tsnlfine & \Nitnlfine\\\midrule
-Domain \(\pm10\) m, 10 m deep & \Tcnldomten & \Tsnldomten & \Nitnldomten\\
-Domain \(\pm20\) m, 20 m deep (default) & \Tcnl & \Tsnl & \Nitnl\\
-Domain \(\pm40\) m, 40 m deep & \Tcnldomforty & \Tsnldomforty & \Nitnldomforty\\\bottomrule
+\begin{tabular}{@{}lrr@{}}\toprule
+\(\sigma(T)\) model & \(T_{\max}\) [\(^\circ\)C] & surface \(T_{\max}\) [\(^\circ\)C]\\\midrule
+MeshFactor 2 & \Tcnlcoarse & \Tsnlcoarse\\
+MeshFactor 1 (default) & \Tcnl & \Tsnl\\
+MeshFactor 0.5 & \Tcnlfine & \Tsnlfine\\\midrule
+Domain \(\pm10\) m, 10 m deep & \Tcnldomten & \Tsnldomten\\
+Domain \(\pm20\) m, 20 m deep (default) & \Tcnl & \Tsnl\\
+Domain \(\pm40\) m, 40 m deep & \Tcnldomforty & \Tsnldomforty\\\bottomrule
 \end{tabular}
 \end{center}
 \begin{center}\input{figures/style.tex}\input{figures/tmax_study.tex}
 \figcap{Hot spot versus mesh density (left) and thermal domain size (right).}\end{center}
-The fine-mesh change is under 1\,\% of the temperature rise. The remaining error comes mostly from
-the soil, where linear elements grow to metres, and from the screen losses (Section 3). The number of
-coupling iterations does not change. A domain that is too small is \emph{non-conservative}.
+\textbf{How the table is computed.} One coupled run per row. The MeshFactor rows keep the default domain; the
+domain rows keep MeshFactor 1, so \(h_{\rm mesh}\) (Q4.2) gives the same elements near the cables and a larger
+domain only adds coarse soil elements. \(T_{\max}\) = largest nodal \(T\) on the
+conductors, surface \(T_{\max}\) = largest on the ground surface. Each run iterates the coupling of Q4.1 until the
+temperature no longer changes. Fine-mesh change relative
+to the rise: \(\dTcFine/(\Tcnl-15)\approx0.4\,\%\), under 1\,\%. The remaining error comes mostly from
+the soil, where linear elements grow to metres (\(h_{\rm mesh}\), Q4.2), and from the screen losses (Section 3). A domain that is too small is \emph{non-conservative}.
 
 \codeguide{\setupfile{parameters.pro}: \texttt{MeshFactor}, \texttt{ThermalHalfWidth}, \texttt{ThermalDepth}.}
 {Gmsh: open \tfile, \textbf{Mesh > Mesh factor} = 2, 0.5; \textbf{Thermal > Thermal domain half-width} and \textbf{depth} = 10, 40; \textbf{Run}.
@@ -87,15 +112,41 @@ coupling iterations does not change. A domain that is too small is \emph{non-con
 \assignmentquestion{\QuestionFourFour}
 \answer{\AnsFourFour}
 \begin{center}
-\includegraphics[width=0.47\linewidth,trim=150 0 150 0,clip]{t_cables_nl.png}\hfill
-\includegraphics[width=0.47\linewidth,trim=150 0 150 0,clip]{t_cables_lin.png}\\
-{\small \(\sigma(T)\) (left) and linear (right) temperature in the cable area, same colour scale (30--95\,\(^\circ\)C)}
+\includegraphics[width=0.55\linewidth,trim=150 0 150 0,clip]{t_cables_nl.png}\\
+{\small Temperature in the cable area, coupled \(\sigma(T)\) model at 350 A (colour scale 30--95\,\(^\circ\)C).}
 \end{center}
-B and C both reach \TcB\,\(^\circ\)C; the three phase losses are equal to \PhaseSym\,\%, so the mutual
-heating is symmetric. The aluminium is isothermal thanks to \(\kappa=237\) W/(m\,K); the drop across
-the XLPE corresponds to the IEC resistance \(T_1\). The 90\,\(^\circ\)C limit for XLPE is NKT's and IEC's. The uncertainties: \(h\) (Q4.5: \(\pm1\) K),
-the filler conductivity (halving it adds \dTfiller\ K) and the soil. The linear model gives
-\Tclin\,\(^\circ\)C (Q4.8).
+B and C both reach \TcB\,\(^\circ\)C: they lie at the same depth, and Section 3 showed that the three
+conductor losses are equal to within \PhaseSym\,\%, so the mutual heating is symmetric. The 90\,\(^\circ\)C
+limit for XLPE is NKT's and IEC's.
+
+\textbf{Where the temperature drops.} The aluminium is isothermal thanks to \(\kappa=237\) W/(m\,K). The heat
+generated in one conductor, \(W_c=P_c/3\), must cross the polymer layers (semicons, XLPE, inner filler) to the copper
+ring; for a cylindrical layer Fourier's law \(q=-\kappa\,dT/dr\) with \(q=W/(2\pi r)\) gives the thermal resistance
+\(\frac{\rho}{2\pi}\ln(r_2/r_1)\) [UNCC, eq.~19] (\(\rho=3.5\) K\,m/W for all polymers, Section 1). With the
+losses of this run (\(P_c=\)\,\Pcnl, \(P_s=\)\,\Psnl\ W/m for three cables, Q4.2):
+\begin{gather*}
+ W_c=\frac{\Pcnl}{3}=25.9\ \text{W/m},\qquad
+ \Delta\theta_{7.4\to17.4\,\rm mm}=W_c\,\frac{\rho}{2\pi}\ln\frac{17.4}{7.4}=25.9\cdot0.476=12.3\ \text{K},\\
+ \Delta\theta_{17.85\to21.5\,\rm mm}=(W_c+W_s)\,\frac{\rho}{2\pi}\ln\frac{21.5}{17.85}=26.9\cdot0.104=2.8\ \text{K},
+\end{gather*}
+with \(W_s=P_s/3=1.0\) W/m the screen loss, which joins the heat flow at the copper ring. Of the
+\(\Tcnl-15=77.7\) K rise, the remaining \(77.7-12.3-2.8\approx63\) K is in the soil: the soil, not the
+insulation, limits the rating.
+
+\textbf{Uncertainty of the assumptions.} The soil resistivity is NKT's rating value (Q1.2) and \(h\) an estimate
+(Q4.2; its effect is quantified in Q4.5). The filler is an assumption of Section 1 (polymer tapes, as XLPE).
+Halving its conductivity doubles the resistance of the inner filler (16.2--17.4 mm, crossed by \(W_c\) only)
+and of the outer filler (17.85--19.2 mm, crossed by \(W_c+W_s\)), which adds
+\begin{gather*}
+ \Delta\theta=W_c\,\Delta R_{\rm in}+(W_c+W_s)\,\Delta R_{\rm out}=25.9\cdot0.040+26.9\cdot0.041=2.1\ \text{K},\\
+ \Delta R_{\rm in}=\tfrac{\rho}{2\pi}\ln\tfrac{17.4}{16.2}=0.040,\quad
+ \Delta R_{\rm out}=\tfrac{\rho}{2\pi}\ln\tfrac{19.2}{17.85}=0.041\ \text{K\,m/W}.
+\end{gather*}
+This is the same order as the \dTcNkt\ K excess above 90\,\(^\circ\)C.
+
+\textbf{How the numbers are computed.} \(T_A,T_B,T_C\) = largest nodal \(T\) per conductor
+(\TcA, \TcB, \TcC\,\(^\circ\)C); top cable cooler by \(\max(T_B,T_C)-T_A\); excess \(\max T-90\). Phase symmetry
+\(100(\max P/\min P-1)\) of the conductor losses (Section 3 run, \(\sigma\) at 20\,\(^\circ\)C).
 
 \codeguide{\tfile: \texttt{The\_Values} (registers 4, 6--8).}{\textbf{Run}.}
 {\texttt{res/Tmax\_conductor.dat}, \texttt{res/T\_cables.pos}.}
@@ -106,7 +157,10 @@ the filler conductivity (halving it adds \dTfiller\ K) and the soil. The linear 
 \begin{center}
 \includegraphics[width=0.38\linewidth,trim=150 0 150 0,clip]{t_soil_nl.png}\hfill
 \begin{minipage}[b]{0.58\linewidth}\def\figw{\linewidth}\def\figh{5cm}
-\input{figures/style.tex}\input{figures/surface_profile.tex}\end{minipage}
+\input{figures/style.tex}\input{figures/surface_profile.tex}\end{minipage}\\
+{\small Left: temperature in the soil (colour scale 15--50\,\(^\circ\)C); the hot spot is the three cables of the
+trefoil, which merge at this scale (close-up in Q4.4). Right: temperature along the ground surface, \(x=0\)
+above the trefoil.}
 \end{center}
 \begin{center}\small
 \begin{tabular}{@{}lrr@{}}\toprule
@@ -114,9 +168,11 @@ Ground surface condition & surface \(T_{\max}\) [\(^\circ\)C] & conductor \(T_{\
 Convection \(h=5\) W/(m\(^2\)K) & \Tsnlhfive & \Tcnlhfive\\
 Convection \(h=10\) (baseline) & \Tsnl & \Tcnl\\
 Convection \(h=20\) & \Tsnlhtwenty & \Tcnlhtwenty\\
-Dirichlet \(T=T_{\rm amb}\) & 15.00 & \Tcnliso\\\bottomrule
+Dirichlet \(T=T_{\rm amb}\) & \Tsnliso & \Tcnliso\\\bottomrule
 \end{tabular}
 \end{center}
+\textbf{How the table is computed.} One coupled run per row, maxima as in Q4.3; warming
+\(T_{s,\max}-T_{\rm amb}\), Dirichlet drop \(T_{\max,h=10}-T_{\max,\rm iso}\).
 The isothermal surface is only slightly non-conservative because \(1/h=0.1\) m\(^2\)K/W is small
 compared with the soil resistance between cable and surface.
 
@@ -142,6 +198,29 @@ Quantity & Formula & Value\\\midrule
 \(\lambda_1\) (screen at \IecThetaS\,\(^\circ\)C) & \(\frac{R_s/R}{1+(R_s/X)^2}\) & \IecLamHot\,\%\\\bottomrule
 \end{tabular}
 \end{center}
+\textbf{How the table is computed} (code as in [KTH], [UNCC], [Karlstrand]). Radii: conductor \(r_c=7.4\),
+Cu ring \(r_{si}=17.4\) and \(r_{so}=\sqrt{r_{si}^2+A_s/\pi}=17.85\) (\(A_s=50\) mm\(^2\)), jacket \(D_e/2=21.5\) mm;
+\(s=D_e+0.5\) mm \(=43.5\) mm, \(d_c=14.8\) mm, \(d=r_{si}+r_{so}=35.25\) mm, \(L=1\) m, \(\rho/(2\pi)=0.557\), \(\rho_T=1.2\) K\,m/W; all \(T_i\) in K\,m/W:
+\[
+ T_1=0.557\ln\tfrac{17.4}{7.4}=\IecTone,\ \ 
+ T_3=0.557\ln\tfrac{21.5}{17.85}=\IecTthree,\ \ 
+ T_4=\tfrac{1.5}{\pi}\,1.2\,[\ln(2\cdot\IecU)-0.630]=\IecTfour;
+\]
+at \(\theta_c=\IecTheta\), \(\theta_s=\IecThetaS\,^\circ\)C (\(R\), \(R_s\) in \(\Omega\)/m inside the formulas, shown in \(\Omega\)/km):
+\[
+ R=R_{20}\big(1+\alpha_{\rm Al}(\theta_c-20)\big)=0.2083,\quad
+ x_s^4=\Big(\frac{8\pi f}{R}10^{-7}\Big)^2=0.364,\quad
+ y_s=\frac{x_s^4}{192+0.8x_s^4}=0.0019,
+\]
+\[
+ y_p=y_s\Big(\frac{d_c}{s}\Big)^2\Big[0.312\Big(\frac{d_c}{s}\Big)^2+\frac{1.18}{y_s+0.27}\Big]=0.0010,\quad
+ R_{AC}=R(1+y_s+y_p)=\IecRcondHot,
+\]
+\[
+ R_s=\frac{1+\alpha_{\rm Cu}(\theta_s-20)}{\sigma_{\rm Cu}A_s}=0.4207,\ \ 
+ X=2\omega10^{-7}\ln\frac{2s}{d}=\IecX,\ \ 
+ \lambda_1=\frac{0.4207/0.2089}{1+(0.4207/0.0568)^2}=\IecLamHot\,\%.
+\]
 \begin{center}\input{figures/iec_ladder.tex}
 \figcap{IEC 60287 thermal circuit of one cable: the conductor and screen losses flow through
 the insulation, sheath and soil resistances to the ambient.}\end{center}
@@ -155,11 +234,35 @@ FE, isothermal surface & \Tcnliso & --\\
 FE, convection \(h=10\) & \Tcnl & \Amptrefoil\\\bottomrule
 \end{tabular}
 \end{center}
+\textbf{How the table is computed.} IEC: start at \(\theta_c=\theta_s=90\,^\circ\)C, then 100 passes of
+\[
+ \theta_s=\theta_c-W_cT_1,\qquad
+ \theta_c=\theta_{\rm amb}+W_c\big[T_1+(1+\lambda_1)(T_3+T_4)\big],\qquad W_c=I^2R_{AC}(\theta_c),
+\]
+\begin{gather*}
+ W_c=350^2\cdot0.2089\cdot10^{-3}=25.6\ \text{W/m},\qquad
+ \theta_s=\IecTheta-25.6\cdot0.476=\IecThetaS\,^\circ\text{C},\\
+ \theta_c=15+25.6\,[0.476+1.036\,(0.104+2.236)]=\IecTheta\,^\circ\text{C};
+\end{gather*}
+ampacity: same passes with \(\theta_c=90\,^\circ\)C fixed, iterated on \(I\):
+\[
+ I=\sqrt{\frac{90-15}{R_{AC}(90)\,[T_1+(1+\lambda_1)(T_3+T_4)]}}=\sqrt{\frac{75}{0.2094\cdot10^{-3}\cdot2.900}}=\IecAmp\ \text{A}.
+\]
+FE: \(\theta_c\) = conductor \(T_{\max}\) of runs \texttt{nl} and \texttt{nl-iso}. FE ampacity: the current at which
+the coupled model of this section reaches 90\,\(^\circ\)C. For a given \(\sigma\) the magnetic problem is linear in
+\(I\), so a change of current only scales the loss density by \(s=(I/350)^2\); because \(\sigma(T)\) makes \(T\)
+nonlinear in \(s\), we find the root of \(T_{\max}(s)=90\) with the secant method, each step a full coupled solve
+(resolution \texttt{Ampacity} of \afile, which reuses this model unchanged):
+\[
+ s_1=\frac{90-15}{T_{\max}(1)-15},\quad
+ s_{k+1}=s_k+(90-T_k)\frac{s_k-s_{k-1}}{T_k-T_{k-1}}\ \ \text{until }|T_k-90|<0.01\ \text{K},\quad
+ I=350\sqrt{s}=\Amptrefoil\ \text{A}.
+\]
 \begin{center}\def\figw{0.75\linewidth}\def\figh{4.6cm}\input{figures/style.tex}\input{figures/tc_compare.tex}
 \figcap{Conductor temperature at the rated 350 A; dashed: the 90\,\(^\circ\)C rating temperature.}\end{center}
 More on the differences: IEC uses Kennelly's image method with an empirical trefoil factor
 (1.5/\(\pi\), \(-0.630\)) and treats each cable as a cylinder at a uniform surface temperature; the FE
-screen losses give \(\lambda_1\approx\Psnl/\Pcnl\); and the FE domain is finite.
+screen losses give \(\lambda_1\approx\Psnl/\Pcnl=3.9\,\%\); and the FE domain is finite.
 
 \codeguide{IEC values: computed and printed by \tfile\ (macro \texttt{IecAt}, the ladder loops).}
 {Gmsh: \textbf{Run} (defaults), then \textbf{Thermal > Ground surface condition} = Isothermal, \textbf{Run}.
@@ -177,10 +280,20 @@ The first pass (\(\sigma\) at 20\,\(^\circ\)C) is exactly the linear model.
 With \(T\) in \(^\circ\)C, \(10^{-6}\) corresponds to changes of order \(10^{-4}\) K at the hot spot, far below
 any physical uncertainty.
 
+\textbf{Influence of the mesh.} Number of coupled iterations to reach the criterion, for the runs of Q4.3
+(counted by the \texttt{While} loop of \texttt{CoupledSolve}):
+\begin{center}\small
+\begin{tabular}{@{}lrrr|rr@{}}\toprule
+& MeshFactor 2 & 1 (default) & 0.5 & domain \(\pm10\) m & \(\pm40\) m\\\midrule
+Iterations & \Nitnlcoarse & \Nitnl & \Nitnlfine & \Nitnldomten & \Nitnldomforty\\\bottomrule
+\end{tabular}
+\end{center}
+
 \begin{center}\def\figw{0.75\linewidth}\def\figh{5.5cm}
 \input{figures/style.tex}\input{figures/nl_history.tex}\end{center}
 The convergence is linear: the increment drops by a constant factor \(\approx\)\,\ConvRate\ per
-iteration. That factor is the sensitivity of the hot spot to itself:
+iteration, \(q=\frac{1}{N-2}\sum_{k=3}^{N}r_k/r_{k-1}=\ConvRate\) with \(r_k\) the relative increment of
+pass \(k\) and \(N=\Nitnl\). That factor is the sensitivity of the hot spot to itself:
 \(\partial T/\partial T_{\rm prev}\approx\alpha\,\Delta T\,/(1+\alpha(T-20))\approx0.0039\times75/1.3\approx0.22\).
 It would approach 1 (divergence: thermal runaway) only for a much larger temperature rise.
 
@@ -204,20 +317,34 @@ Hot spot [\(^\circ\)C] & \Tclin & \Tcnl & \dTcNL\ K\\
 Max.\ surface temperature [\(^\circ\)C] & \Tslin & \Tsnl & \\\bottomrule
 \end{tabular}
 \end{center}
+\textbf{How the table is computed.} Runs \texttt{lin} and \texttt{nl}, with \(\hat I=\sqrt2\cdot350\) A:
+\begin{gather*}
+ P_{c,s}=\int_{\rm cond,\,scr}\tfrac12\sigma|j\omega\hat a+\hat u_r|^2\,\mathrm dS,\quad
+ R_{AC}=\frac{P_c+P_s}{3I^2},\quad
+ L=\frac{\int\nu|\hat{\mathbf b}|^2\,\mathrm dS}{3\hat I^2},
+ \\
+ I_s=\frac{|\hat I_{s,A}|}{\sqrt2},\quad
+ \text{change}=100\Big(\frac{x_{\sigma(T)}}{x_{\rm lin}}-1\Big),
+\end{gather*}
+e.g.\ \(R_{AC}=\Ptlin/(3\cdot350^2)=\Raclin\) \(\Omega\)/km and \(100(\Ptnl/\Ptlin-1)=\dPtNL\,\%\); hot spot: difference in K.
 \begin{center}\def\figw{0.75\linewidth}\def\figh{4.8cm}\input{figures/style.tex}\input{figures/nl_change.tex}
 \figcap{Relative change from the linear to the \(\sigma(T)\) model: losses and \(R_{AC}\) rise by a quarter,
 the screen loss falls, \(L\) barely moves; the hot spot rises by \dTcNL\ K.}\end{center}
 With imposed current the conductor loss grows almost in proportion to the resistivity, and so do
 \(R_{AC}\) and every temperature rise. The screen loss falls because, with \(R_s\gg X\),
-\(\lambda_1\approx X^2/(R_sR)\). \(\mathbf B\) and \(L\) change only through the small screen reaction and the
+\(\lambda_1\approx X^2/(R_sR)\) (at 20\,\(^\circ\)C, \((R_s/X)^2=(\IecRs/\IecX)^2\approx37\)). \(\mathbf B\) and \(L\) change only through the small screen reaction and the
 current distribution, which becomes slightly more uniform as \(\delta\propto1/\sqrt\sigma\) grows.
 \begin{center}
 \includegraphics[width=0.23\linewidth,trim=150 0 150 0,clip]{m_b.png}\hfill
 \includegraphics[width=0.23\linewidth,trim=150 0 150 0,clip]{m_b_nl.png}\hfill
 \includegraphics[width=0.23\linewidth,trim=150 0 150 0,clip]{m_j.png}\hfill
 \includegraphics[width=0.23\linewidth,trim=150 0 150 0,clip]{m_j_nl.png}\\
-{\small \(|\hat{\mathbf B}|\) linear / \(\sigma(T)\), then \(|\hat{\mathbf J}|\) linear / \(\sigma(T)\) (same colour scales).
-Temperature maps: Q4.4.}\end{center}
+{\small \(|\hat{\mathbf B}|\) linear / \(\sigma(T)\), then \(|\hat{\mathbf J}|\) linear / \(\sigma(T)\) (same colour scales).}\end{center}
+\begin{center}
+\includegraphics[width=0.42\linewidth,trim=150 0 150 0,clip]{t_cables_lin.png}\hfill
+\includegraphics[width=0.42\linewidth,trim=150 0 150 0,clip]{t_cables_nl.png}\\
+{\small Temperature in the cable area, linear (left) and \(\sigma(T)\) (right), same colour scale (30--95\,\(^\circ\)C).}
+\end{center}
 
 \codeguide{\tfile: \texttt{Flag\_NL}.}{Gmsh: \textbf{Thermal > Conductivity model} = Linear, \textbf{Run}; then the default \(\sigma(T)\), \textbf{Run}.
 \runall: cases \texttt{lin}, \texttt{nl}.}{All \texttt{.dat} outputs.}
@@ -225,16 +352,22 @@ Temperature maps: Q4.4.}\end{center}
 \section*{Q4.9 Is the linear model conservative?}
 \assignmentquestion{\QuestionFourNine}
 \answer{\AnsFourNine}
-The linear ampacity is \(350\sqrt{75/(T_{\rm lin}-15)}\), because the temperature rise is proportional
+The linear ampacity is \(350\sqrt{75/(T_{\rm lin}-15)}=350\sqrt{75/(\Tclin-15)}=\AmpLin\) A, because the temperature rise is proportional
 to \(I^2\). Evaluating \(\sigma\) at 90\,\(^\circ\)C is conservative for the conductor but not for the
 screen losses (Q4.8).
+
+Plotted curves:
+\[
+ T_{\rm lin}(I)=15+(\Tclin-15)\Big(\frac{I}{350}\Big)^2,\qquad
+ T_{\sigma(T)}(I)=\Tcnl+(I^2-350^2)\,\frac{90-\Tcnl}{\Amptrefoil^2-350^2}.
+\]
 
 \begin{center}\def\figw{0.75\linewidth}\def\figh{5.2cm}\input{figures/style.tex}\input{figures/rating_curve.tex}
 \figcap{Hot spot versus current. The linear model reaches 90\,\(^\circ\)C only at \AmpLin\ A; with \(\sigma(T)\)
 the limit is reached at \Amptrefoil\ A (straight line in \(I^2\) through the coupled solutions at 350 A and at
-the FE ampacity of Section 5).}\end{center}
+the FE ampacity of Q4.6).}\end{center}
 \subsection*{Sources}
-\small \textbf{[Lienhard]} J.H.~Lienhard~V, J.H.~Lienhard~IV, \refurl{https://ahtt.mit.edu/}{\emph{A Heat Transfer Textbook}}, 6th ed., v6.00 (2024), free PDF: eq.~(8.35), p.~435 (hot horizontal plate facing up, \(\mathrm{Nu}=0.14\,\mathrm{Ra}^{1/3}\)) and eq.~(2.31), p.~72 (\(h_{\rm rad}=4\sigma T_m^3\varepsilon\)).
+\small \textbf{[Lienhard]} J.H.~Lienhard~V, J.H.~Lienhard~IV, \refurl{https://ahtt.mit.edu/}{\emph{A Heat Transfer Textbook}}, 6th ed., v6.00 (2024), free PDF: eq.~(8.35), p.~435 (upper side of a hot horizontal plate, \(\mathrm{Ra}_L\ge10^7\)), eq.~(2.31), p.~72 (\(h_{\rm rad}=4\sigma T_m^3\varepsilon\)) and Table~A.6, p.~755 (air at 1 atm).
 \textbf{[KTH]} L.~Lindstr\"om, \refurl{https://www.diva-portal.org/smash/get/diva2:511556/fulltext01.pdf}{\emph{Evaluating impact on ampacity according to IEC-60287 regarding thermally unfavourable placement of power cables}}, MSc thesis, KTH Stockholm (2011): IEC 60287 equations, eqs.~(4.1)--(4.2) (ladder, ampacity), (4.6)--(4.14) (\(y_s,y_p,\lambda_1\), \(W_d\)), (4.17) (\(T_3\)).
 \textbf{[UNCC]} A.A.~Nche, \refurl{https://ninercommons.charlotte.edu/record/695/files/AkumawahNche_uncc_0694N_11459.pdf}{\emph{Temperature modeling and control algorithm for high voltage underground cables}}, MSc thesis, Univ.\ of North Carolina at Charlotte (2017), eq.~(19), p.~21 (\(T_1=\frac{\rho}{2\pi}\ln(D_{oi}/d_c)\)).
 \textbf{[Karlstrand]} J.~Karlstrand, M.~Hatlo, M.~Hovde, \refurl{https://jicable.org/TOUT_JICABLE_FIRST_PAGE/2023/2023-P3-5_page1.pdf}{``Evaluation of thermal resistances \(T_3\) and \(T_4\) for touching formations in IEC 60287-2-1''}, Jicable'23, paper P3-5, eq.~[2]: \(T_4=\frac{n\rho}{2\pi}[\ln(2u)-\delta]\), touching trefoil \(n=3\), \(\delta=0.630\) (free first page).

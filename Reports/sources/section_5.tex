@@ -29,27 +29,56 @@ Flat +70 mm & horizontal line, 70 mm free distance & 113 mm & flat, \(S=D+70\) m
 each with both-end bonding (\(U=0\) per screen) and single-point bonding (\(I=0\)). All cables are
 1 m below the surface (arrangement centre). Phase B is the middle cable of the flat formations.
 
-\textbf{FE ampacity} (resolution \texttt{Ampacity} of \afile). For each case GetDP (1) solves the
-coupled problem at 350 A, which gives all values of the table and the maps; (2) searches the current
-for which the hot spot is 90\,\(^\circ\)C with the secant method on \(I^2\), starting from
-\(I_1=350\sqrt{75/(T_0-15)}\) (temperature rise proportional to \(I^2\)). Each step is a full
-coupled \(\sigma(T)\) solve; at most \AmpStepsMax\ steps bring the hot spot within 0.01 K of 90\,\(^\circ\)C.
-Changing the current only scales the loss density by \((I/350)^2\): for a given \(\sigma\) the magnetic
-problem is linear in \(I\).
+\textbf{How the geometry is set} (\setupfile{parameters.pro}). \(r_j=21.5\) mm jacket radius, \(g\) free
+distance between jackets, origin at the arrangement centre:
+\begin{gather*}
+s=2r_j+g=43.5\ {\rm mm}\ (g=0.5)\ \text{or}\ 113\ {\rm mm}\ (g=70),\qquad
+h_\triangle=\tfrac{\sqrt3}{2}s=37.67\ {\rm mm}\ \text{(trefoil height)},\\
+w_{\rm trefoil}=s+2r_j=86.5\ {\rm mm},\qquad w_{\rm flat}=2s+2r_j=130\ {\rm mm}\ \text{(close)},\ 269\ {\rm mm}\ \text{(+70 mm)}.
+\end{gather*}
+Trefoil centres: A \((0,\,2h_\triangle/3)=(0,\,25.1)\) mm, B, C \((\mp s/2,\,-h_\triangle/3)=(\mp21.75,\,-12.6)\) mm;
+flat: \((-s,0)\), \((0,0)\), \((s,0)\). Group width \(w\) (jacket to jacket): \(269/86.5=3.1\), the factor
+three of the answer.
+
+\textbf{FE ampacity} (resolution \texttt{Ampacity} of \afile). (1) Coupled solve at 350 A: all values of the
+table and the maps, hot spot \(T_0\). (2) Secant method on \(s=(I/350)^2\) for \(T_{\max}=90\,^\circ\)C, from
+\(s_0=1\) and a first guess with the temperature rise proportional to \(I^2\). Each step is a full coupled
+\(\sigma(T)\) solve (Section 4 loop, until \(\|T_{k+1}-T_k\|/\|T_{k+1}\|<10^{-6}\)). Changing the current only
+scales the loss density by \((I/350)^2\) (\texttt{LossScale}): for a given \(\sigma\) the magnetic problem is
+linear in \(I\).
+\[
+p=s\,\frac{|\hat{\mathbf j}_{350}|^2}{2\sigma(T)},\quad s_1=\frac{90-15}{T_0-15},\quad
+s_{k+1}=s_k+(90-T_k)\frac{s_k-s_{k-1}}{T_k-T_{k-1}},\quad I=350\sqrt{s_k}\ {\rm A},
+\]
+\(T_k\): hot spot at \(I_k=350\sqrt{s_k}\); e.g.\ trefoil, both ends: \(I_1=350\sqrt{75/(\Tctrefoil-15)}\) A.
+Stop at \(|T_k-90|\le0.01\) K or \(k=10\); \(k\) (first guess included) is at most \AmpStepsMax\ over the six cases.
 
 \section*{Results}
 \begin{center}\small
-\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lrrrrrr@{}}\toprule
-Case, bonding & \(P_c\) & \(P_s\) & \(L\) & \(T_{\max}\) at 350 A & FE ampacity & NKT\\
-& [kW/km] & [kW/km] & [mH/km] & [\(^\circ\)C] & [A] & [A]\\\midrule
-Trefoil, both ends & \Pctrefoil & \Pstrefoil & \Ltrefoil & \Tctrefoil & \Amptrefoil & 350\\
-Trefoil, single point & \Pctrefoilsp & \Pstrefoilsp & \Ltrefoilsp & \Tctrefoilsp & \Amptrefoilsp & 350\\
-Flat, both ends & \Pcflat & \Psflat & \Lflat & \Tcflat & \Ampflat & 350\\
-Flat, single point & \Pcflatsp & \Psflatsp & \Lflatsp & \Tcflatsp & \Ampflatsp & 350\\
-Flat +70 mm, both ends & \Pcflatsev & \Psflatsev & \Lflatsev & \Tcflatsev & \Ampflatsev & 365\\
-Flat +70 mm, single point & \Pcflatsevsp & \Psflatsevsp & \Lflatsevsp & \Tcflatsevsp & \Ampflatsevsp & 380\\\bottomrule
+\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Case, bonding & \(P_c\) & \(P_s\) & \(L\) & \(T_{\max}\) at 350 A & FE ampacity & NKT & \(\Delta_{\rm NKT}\)\\
+& [kW/km] & [kW/km] & [mH/km] & [\(^\circ\)C] & [A] & [A] & [\%]\\\midrule
+Trefoil, both ends & \Pctrefoil & \Pstrefoil & \Ltrefoil & \Tctrefoil & \Amptrefoil & 350 & \dNkttrefoil\\
+Trefoil, single point & \Pctrefoilsp & \Pstrefoilsp & \Ltrefoilsp & \Tctrefoilsp & \Amptrefoilsp & 350 & \dNkttrefoilsp\\
+Flat, both ends & \Pcflat & \Psflat & \Lflat & \Tcflat & \Ampflat & 350 & \dNktflat\\
+Flat, single point & \Pcflatsp & \Psflatsp & \Lflatsp & \Tcflatsp & \Ampflatsp & 350 & \dNktflatsp\\
+Flat +70 mm, both ends & \Pcflatsev & \Psflatsev & \Lflatsev & \Tcflatsev & \Ampflatsev & 365 & \dNktflatsev\\
+Flat +70 mm, single point & \Pcflatsevsp & \Psflatsevsp & \Lflatsevsp & \Tcflatsevsp & \Ampflatsevsp & 380 & \dNktflatsevsp\\\bottomrule
 \end{tabular}
 \end{center}
+\textbf{How the table is computed.} One coupled solve at \(I=350\) A RMS, \(\sigma(T)\) at the computed
+temperatures; \(\hat{\mathbf j}=-\sigma(j\omega\mathbf a+\mathbf u_r)\), \(\hat{\mathbf b}\): peak phasors,
+\(\hat I=\sqrt2\cdot350=494.97\) A, \(\nu=1/\mu_0\):
+\begin{gather*}
+P_{c,s}=\sum_{\rm 3\ cond.,\ 3\ screens}\int\frac{|\hat{\mathbf j}|^2}{2\sigma}\,dA,\qquad
+L=\frac{10^6}{3\hat I^2}\int_{\rm box}\nu|\hat{\mathbf b}|^2\,dA\ \ {\rm mH/km},\\
+\Delta_{\rm NKT}=100\Bigl(\frac{I_{\rm FE}}{I_{\rm NKT}}-1\Bigr),\quad\text{e.g.\ trefoil, both ends: }
+100\Bigl(\frac{\Amptrefoil}{350}-1\Bigr)=\dNkttrefoil\,\%
+\end{gather*}
+(\(P\) in W/m = kW/km; single point: \(I_s=0\), so \(P_s\) is eddy current only). \(T_{\max}\): largest nodal
+\(T\) in the conductors; the trefoil, both-ends row is the Section 4 model. NKT: datasheet rating for the same
+arrangement and bonding (\texttt{Iamp*}). \(\Delta_{\rm NKT}\) uses the unrounded \(I_{\rm FE}\); \dNktMin\ and
+\dNktMax\,\% are its minimum and maximum (\texttt{collect\_values.py}).
 \begin{center}\def\figw{0.8\linewidth}\def\figh{5.5cm}
 \input{figures/style.tex}\input{figures/arrangement.tex}\end{center}
 
@@ -57,21 +86,35 @@ Flat +70 mm, single point & \Pcflatsevsp & \Psflatsevsp & \Lflatsevsp & \Tcflats
 \textbf{Validation.} The FE reproduces the datasheet trends: close trefoil and close flat are
 equivalent (\Amptrefoil/\Ampflat\ A both ends, \Amptrefoilsp/\Ampflatsp\ A single point; NKT 350 A
 for all four), and spacing the flat formation by 70 mm raises the rating, much more with
-single-point bonding. All six FE ampacities lie within \dNktMin\,\% and \dNktMax\,\% of NKT's. The FE
+single-point bonding. All six FE ampacities lie within \dNktMin\,\% and \dNktMax\,\% of NKT's (column
+\(\Delta_{\rm NKT}\)). The FE
 tends to be slightly low, consistently with Section 4 (convective ground surface instead of IEC's
 isothermal one; FE screen losses include eddy currents).
 
 \textbf{Physics.} Spacing the cables reduces their mutual heating (each cable sits less in its
 neighbours' temperature field). With both-end bonding the induced screen voltage grows like
-\(\ln(2s/d)\), and the circulating losses rise from \Pstrefoil\ to \Psflatsev\ kW/km, eating most of
-the thermal gain. Single-point bonding gets the full benefit; its standing voltage also grows with
-spacing. The inductance grows like \(\ln s\), which increases the series voltage drop.
+\(\ln(2s/d)\), and the circulating losses rise from \Pstrefoil\ to \Psflatsev\ kW/km (the single-point
+values \Pstrefoilsp\ and \Psflatsevsp\ kW/km are the eddy part), eating most of the thermal gain.
+Single-point bonding gets the full benefit; its standing voltage also grows with spacing. The inductance
+grows like \(\ln s\), which increases the series voltage drop.
+
+\textbf{The two logarithms} (trefoil expressions of Section 3, Q3.3 and Q3.10): screen reactance \(X\),
+single-point standing voltage \(U_s\) and inductance \(L\) per unit length, with \(\omega=2\pi\cdot50\)
+rad/s, \(d=35.25\) mm mean screen-ring diameter, \(r_c=7.4\) mm, at \(s=43.5\) mm:
+\begin{gather*}
+X=2\omega\cdot10^{-7}\ln\frac{2s}{d}=\IecX\ \Omega/{\rm km},\qquad U_s=XI=\IecX\cdot350=\IecUs\ {\rm V/km},\\
+L=2\cdot10^{-7}\ln\frac{s}{r_c\,e^{-1/4}}=\AnaLgap\ {\rm mH/km},\qquad
+\ln\frac{2s}{d}:\ \ln\frac{87}{35.25}=0.90\ \to\ \ln\frac{226}{35.25}=1.86.
+\end{gather*}
+The last value is at \(s=113\) mm; for the flat formation the trefoil expressions show the trend only.
 
 \begin{center}\includegraphics[width=0.36\linewidth,trim=150 0 150 0,clip]{t_cables_nl.png}\hspace{6mm}
 \includegraphics[width=0.56\linewidth]{t_cables_flat70.png}
 \figcap{Temperature in the cable area at 350 A, both ends bonded: trefoil (left, hot spot \Tctrefoil\,\(^\circ\)C) and
 flat +70 mm (right, \Tcflatsev\,\(^\circ\)C); same colour scale.}\end{center}
-Single-point bonding of the trefoil lowers its hot spot at no space cost.
+Single-point bonding of the trefoil lowers its hot spot at no space cost (\Tctrefoil\ to
+\Tctrefoilsp\,\(^\circ\)C at 350 A); its ampacity rises by \(I_{\rm single}-I_{\rm both}=\)\,\dAmpSingle\ A
+(from the unrounded currents).
 
 \codeguide{\setupfile{parameters.pro}: \texttt{Formation}, \texttt{JacketGap}.
 \setupfile{cable.geo}: centres and mesh box follow the formation. \afile: resolution \texttt{Ampacity}

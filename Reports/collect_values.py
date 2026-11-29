@@ -101,6 +101,7 @@ put('dCthick', pct(ev['thick']['C'], ev['gap']['C']), '{:.1f}')
 
 # ===================================================================== Section 3
 r = refs(os.path.join(M, 'base'))
+put('MeshHdCu', 100 * r['Hmetal'] / r['AnaDeltaCu'], '{:.1f}'); put('MeshHdAl', 100 * r['Hmetal'] / r['AnaDeltaAl'], '{:.1f}')
 for k, fm in [('AnaDeltaAl', '{:.2f}'), ('AnaDeltaCu', '{:.2f}'), ('AnaDeltaSoil', '{:.0f}'), ('NktL', '{:.3f}'), ('Bsingle', '{:.1f}'),
               ('Javg', '{:.2f}'), ('Bmax', '{:.1f}'), ('Jmax', '{:.2f}'),
               ('IecYs', '{:.2f}'), ('IecYp', '{:.2f}'), ('IecYsp', '{:.2f}'), ('IecRcond', '{:.5f}'),
@@ -152,9 +153,12 @@ put('PcircFE', b['Ps'] - s1['Ps'], '{:.2f}'); put('dPcirc', pct(b['Ps'] - s1['Ps
 put('dPtSingle', pct(s1['Pt'], b['Pt']), '{:+.1f}'); put('dRacSingle', pct(s1['Rac'], b['Rac']), '{:+.1f}')
 put('dLtouch', pct(b['L'], mv['touching']['L']), '{:+.2f}'); put('dRactouch', pct(b['Rac'], mv['touching']['Rac']), '{:+.2f}')
 put('dPstouch', pct(b['Ps'], mv['touching']['Ps']), '{:+.1f}')
+for key in ('base', 'touching'):                   # 5 digits, so the Q3.4 differences reproduce dLtouch, dRactouch
+    put('L' + key + 'five', mv[key]['L'], '{:.5f}'); put('Rac' + key + 'five', mv[key]['Rac'], '{:.5f}')
 put('dLbox', pct(mv['box']['L'], b['L']), '{:+.2f}'); put('dRacbox', pct(mv['box']['Rac'], b['Rac']), '{:+.2f}')
 put('dRacfine', pct(mv['fine']['Rac'], b['Rac']), '{:+.2f}'); put('dLfine', pct(mv['fine']['L'], b['L']), '{:+.2f}')
 put('dPsfine', pct(mv['fine']['Ps'], b['Ps']), '{:+.1f}')
+put('Psbasethree', b['Ps'], '{:.3f}'); put('Psfinethree', mv['fine']['Ps'], '{:.3f}')   # so Q3.5 reproduces dPsfine
 put('dRcstr', pct(mv['stranded']['Rc'], b['Rc']), '{:+.2f}'); put('dLstr', pct(mv['stranded']['L'], b['L']), '{:+.2f}')
 put('dRcstrhund', pct(mv['strandedfhund']['Rc'], mv['fhund']['Rc']), '{:+.0f}')
 put('dLfreq', pct(b['L'], mv['fdc']['L']), '{:+.1f}'); put('dLfreqhund', pct(mv['fhund']['L'], mv['fdc']['L']), '{:+.0f}')
@@ -175,7 +179,8 @@ rl = refs(os.path.join(T, 'lin'))                            # Q4.8: peak |B| an
 put('BmaxLin', rl['Bmax'], '{:.2f}'); put('BmaxNL', r['Bmax'], '{:.2f}')
 put('JmaxLin', rl['Jmax'], '{:.3f}'); put('JmaxNL', r['Jmax'], '{:.3f}')
 put('dBNL', pct(r['Bmax'], rl['Bmax']), '{:+.2f}'); put('dJNL', pct(r['Jmax'], rl['Jmax']), '{:+.1f}')
-put('TDofsnl', dofs(os.path.join(T, 'nl'), 1), '{:,}')
+for case in ['nl', 'nl-coarse', 'nl-fine']:                                   # thermal unknowns (Q4.3 x-axis)
+    put('TDofs' + thermal[case], dofs(os.path.join(T, case), 1), '{:,}')
 n, l = mv['nl'], mv['lin']                                                      # between runs
 put('dPtNL', pct(n['Pt'], l['Pt']), '{:+.1f}'); put('dPcNL', pct(n['Pc'], l['Pc']), '{:+.1f}')
 put('dPsNL', pct(n['Ps'], l['Ps']), '{:+.1f}'); put('dRacNL', pct(n['Rac'], l['Rac']), '{:+.1f}')

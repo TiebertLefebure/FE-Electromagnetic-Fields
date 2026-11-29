@@ -1,7 +1,7 @@
 % Q4.1, Q4.7: staggered magneto-thermal coupling (resolution MagnetoThermal).
 \begin{tikzpicture}[font=\footnotesize,>=Stealth,node distance=7mm and 24mm,
   box/.style={draw=KULBlue,thick,fill=KULBlue!6,rounded corners=2pt,align=center,inner sep=4pt}]
-\node[box] (mag) {magnetic solve (complex)\\ \(\nabla\times\nu\nabla\times\hat{\mathbf a}=-\sigma(T)\,(j\omega\hat{\mathbf a}+\hat{\mathbf u}_r)\)};
+\node[box] (mag) {magnetic solve (complex)\\ \(\nabla\times\nu\nabla\times\hat{\mathbf a}=-\sigma(T)\,(j\omega\hat{\mathbf a}+\hat{\mathbf u}_r)\)\\ \(\Rightarrow\hat{\mathbf a}\) (per node), \(\hat{\mathbf u}_r\) (per conductor, set by \(I\))};
 \node[box,right=of mag] (p) {heat source (real)\\ \(p=\tfrac12\sigma(T)\,|j\omega\hat{\mathbf a}+\hat{\mathbf u}_r|^2\)\\ \texttt{<a>[\,...\,]} with \texttt{SquNorm}};
 \node[box,below=of p] (th) {thermal solve (real)\\ \(-\nabla\cdot(\kappa\nabla T)=p\) \(\Rightarrow T_k\)};
 \node[box,below=of mag] (sig) {update \(\sigma(T)=\sigma_{20}/(1+\alpha(T-20))\)\\ field 1 \(\rightarrow\) \texttt{sigma[]}};

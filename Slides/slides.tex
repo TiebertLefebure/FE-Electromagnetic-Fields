@@ -1,4 +1,4 @@
-% Final presentation: 14 main slides in the four parts of the assessment (Section 7), conclusions,
+% Final presentation: 17 main slides in the order of the assignment (Sections 1--5), conclusions,
 % results summary table, appendix (one slide per question).
 % Build: pdflatex slides.tex (twice); speaker notes: pdflatex speaker_notes.tex (twice). Numbers: ../Reports/sources/data/values.tex (collect_values.py);
 % plots: ../Reports/sources/figures/*.tex; field maps: figures/*.png (export_maps.sh).
@@ -95,10 +95,10 @@ single cores in trefoil, buried one metre deep. We look at the electric stress i
 the magnetic losses, and the temperature that sets the 350 A rating. One geometry and one mesh serve the
 electric, magnetic and thermal models, and every number on these slides is printed by our GetDP files.}
 
-% Main part in the four parts of the assessment (Section 7): modelling choices, verification and
-% validation, results, design and additional investigation. Each \section gives a divider slide.
-% ================================================================ 1. MODELLING CHOICES
-\section{1\quad Modelling choices}
+% Main part in the order of the assignment: each physics section goes model -> results ->
+% verification and validation -> design, so no slide uses a result shown later. Each \section gives a divider slide.
+% ============================================================ 1. CABLE
+\section{1\quad Cable and model setup}
 
 \begin{frame}{Cable system and modelling choices \q{Q1.1--Q1.4}}
 \begin{columns}[T]
@@ -130,8 +130,8 @@ Excitation & $\hat V=26.94$ kV, $\hat I=495$ A, ABC, 50 Hz (peak)\\\bottomrule
 \item \alert{One mesh}: a 0.6 m box for the electromagnetic fields, inside a 40 m $\times$ 20 m soil domain for the heat
 \end{itemize}
 \end{columns}
-\note{\textbf{[0:55 \,|\, clock 1:15]}\par\smallskip 
-We present in the four parts of the assessment: modelling choices, verification and validation, results, and design with our additional investigation.
+\note{\textbf{[0:55 \,|\, clock 1:10]}\par\smallskip 
+We follow the assignment: the cable, then the electric, magnetic and thermal models, each with its results, its checks and a design improvement, and finally our own study of the arrangement.
 \begin{itemize}
 \item The cable: solid Al of 14.8 mm, 8 mm XLPE, two 0.4 mm semicons (derived from NKT's 32.4 mm
 over insulation), a 50 mm$^2$ copper wire screen modelled as a ring of equal area, PE sheath of 43 mm.
@@ -143,6 +143,9 @@ $\rightarrow$ \MeshQminGap, effect on results below 1\,\%); $\sigma_{\rm Al}$ fi
 \item One mesh: the electromagnetic box sits inside the large thermal soil domain.
 \end{itemize}}
 \end{frame}
+
+% ============================================================ 2. ELECTRIC
+\section{2\quad Electrodynamic analysis}
 
 \begin{frame}{Electric model and its simplifications \q{Q2.1, Q2.2}}
 \small
@@ -161,7 +164,7 @@ $\rightarrow$ \MeshQminGap, effect on results below 1\,\%); $\sigma_{\rm Al}$ fi
 \item Kept: the semicon thickness (voltage on the Al instead: $C$ \dCbare\,\%)
 \end{itemize}
 \end{columns}
-\note{\textbf{[0:45 \,|\, clock 2:00]}\par\smallskip 
+\note{\textbf{[0:45 \,|\, clock 1:55]}\par\smallskip 
 \begin{itemize}
 \item We solve $-\nabla\cdot((\sigma+j\omega\varepsilon)\nabla v)=0$ only in the XLPE: the semicons are ideal
 equipotentials (only \AnaDrop\ mV across them), and the grounded screens shield everything outside.
@@ -171,64 +174,32 @@ weak form with $v/V$ gives the charging current and a second capacitance.
 \end{itemize}}
 \end{frame}
 
-\begin{frame}{Magnetoquasistatic model: conductors and bonding \q{Q3.1--Q3.4}}
-\small
-\[\nabla\times(\nu\nabla\times\mathbf a)=\mathbf j,\qquad \mathbf j=-\sigma(j\omega\mathbf a+\mathbf u_r)\ \text{(massive)},\qquad \textstyle\int_{\Omega_m}j_z\,dA=I_m\]
+\begin{frame}{Electric stress: healthy and with an air void \q{Q2.4, Q2.5}}
 \begin{columns}[T]
-\column{0.5\textwidth}
+\column{0.26\textwidth}\centering
+\map{0.62\linewidth}{e_field_cmp}\\{\scriptsize $|\hat E|$, healthy}\\[2pt]
+\map{0.62\linewidth}{e_field_defect_zoom}\\{\scriptsize air void, $r=8.8$ mm}\\[1pt]
+\cbE{0.75\linewidth}\\[-1pt]{\scriptsize $|\hat E|$ [kV/mm], both maps}
+\column{0.74\textwidth}
+\plot{\linewidth}{3.0cm}{radial_defect}\\[-3pt]\small
 \begin{itemize}\small
-\item Screens do \emph{not} shield $\mathbf B$: all three cables in a 0.6 m box, $a=0$ on its edge (box $\times$2: $L$ \dLbox\,\%)
-\item Solid Al = \textbf{massive} conductor: net current imposed, eddy currents free
-\item $\delta=\AnaDeltaAl$ mm $>r=7.4$ mm: weak skin effect
-\item Stranded model ($J=I/A$): $R_{\rm cond}$ \dRcstr\,\% at 50 Hz, \dRcstrhund\,\% at 500 Hz
-\end{itemize}
-\column{0.5\textwidth}
-\begin{itemize}\small
-\item \textbf{Bonding}: each screen has a voltage $U$ and a current $I$; both ends: $U=0$, single point: $I=0$
-\item Only $\mathbf j=-j\omega\sigma\mathbf a$: screen current set by the arbitrary $a=0$ at the box edge, no defined circuit
-\item Soil, semicons, fillers: $\sigma=0$ ($\delta\gg$ their size)
+\item Healthy: \AnaEirms\ / \AnaEorms\ kV/mm RMS at the conductor / insulation screen, limits 8 / 4 (Eskom): \alert{43\,\% of the limit}
+\item Field in the void: \alert{\Vmeandefect--\Edefect\ kV/mm}, $\VoidRatio\times$ the healthy field (theory \AnaVoidFactor$\times$)
+\item Above air breakdown (\AnaEb--\AnaEbPaschen\ kV/mm): \alert{partial discharges at rated voltage}, so \alert{not withstood}
 \end{itemize}
 \end{columns}
-\note{\textbf{[1:00 \,|\, clock 3:00]}\par\smallskip 
+\src{2D void = infinitely long channel; a real spherical void gives \AnaSphereFactor$\times$ instead of \AnaVoidFactor$\times$, so 2D is conservative. Air breakdown: VSSUT HV notes; Bean et al.\ 2020.}
+\note{\textbf{[1:10 \,|\, clock 3:05]}\par\smallskip 
 \begin{itemize}
-\item a--v formulation. The screens do not shield $\mathbf B$, so we need all cables and the soil:
-$a=0$ at 0.3 m. The currents are balanced, so the field decays like $1/r^2$; doubling the box changes $L$ by \dLbox\,\%.
-\item The conductor is solid Al, so we use the massive model: the net current is imposed and eddy currents are free.
-The skin depth is \AnaDeltaAl\ mm against a 7.4 mm radius; the stranded model differs by \dRcstr\,\% at 50 Hz but \dRcstrhund\,\% at 500 Hz.
-\item Bonding is a global constraint per screen: $U=0$ for both ends, $I=0$ for single point.
-Using only $j=-j\omega\sigma a$ would hide an implicit $U=0$ relative to the arbitrary $a=0$ at the box edge.
-\end{itemize}}
-\end{frame}
-
-\begin{frame}{Coupled magneto-thermal model \q{Q4.1, Q4.2}}
-\begin{columns}[T]
-\column{0.5\textwidth}\small
-\[-\nabla\cdot(\kappa\nabla T)=p=\tfrac12\sigma(T)|j\omega\hat{\mathbf a}+\hat{\mathbf u}_r|^2\]
-\begin{itemize}\small
-\item Heat source $p$: time-averaged Joule loss of the magnetic solution (real)
-\item Ground surface 1 m up: $-\kappa\,\partial_nT=h(T-15)$, $h$ = 10 W/(m$^2$K)
-\item Sides at $\pm$20 m: $\partial_nT=0$; bottom 20 m deep: $T=15\,^\circ$C
-\item Heat spreads much further than $\mathbf B$ ($\ln r$ vs $1/r^2$): domain $\gg$ magnetic box
-\item One mesh: the magnetic box is part of the soil domain, no interpolation
+\item Healthy: FE \Egap\ kV/mm peak at the conductor screen (analytical \AnaEi), \AnaEirms\ kV/mm RMS, against a limit of 8. The healthy cable uses 43\,\% of the admissible stress.
+\item Defect: a 0.5 mm air void centred at $r=8.8$ mm, its edge 0.75 mm from the conductor screen, where the stress is highest.
+In 2D this is an infinite channel along the cable. Relative to $E_0=$\,\AnaEzero\ kV/mm, the healthy peak field at $r=8.8$ mm, a sphere would see $\AnaSphereFactor\,E_0$ instead of $\AnaVoidFactor\,E_0$, so our 2D estimate is conservative.
+\item The field in the void is \Vmeandefect\ kV/mm ($\VoidRatio E_0$). Air breaks down at about
+\AnaEb\ kV/mm across 0.5 mm, so partial discharges start at rated voltage (inception $\approx$\PdInception\ kV, below 19 kV).
+The bulk XLPE survives, but repeated discharges erode the cavity and grow trees: \textbf{not withstood}.
 \end{itemize}
-\column{0.5\textwidth}\centering
-\includegraphics[width=\linewidth,trim=280 438 280 438,clip]{figures/mesh_domain_edges.png}\\
-{\scriptsize thermal mesh, 40 m $\times$ 20 m: fine near the cables (dark spot at the top), coarse far away}
-\end{columns}
-\note{\textbf{[0:55 \,|\, clock 3:55]}\par\smallskip 
-\begin{itemize}
-\item Heat equation; the source is the time-averaged Joule loss of the complex solution, made real with \texttt{<a>[...]}.
-\item Ground surface: convection with $h=10$ (about 2 from natural convection, \Hrad\ from radiation, plus wind).
-Sides adiabatic, bottom at 15\,$^\circ$C at 20 m.
-\item Why so large: heat does not cancel like $\mathbf B$; it is a net line source decaying like $\ln r$, and its sink is the surface.
-\item One mesh, no interpolation (\TDofsnl\ thermal unknowns). \QsFrac\,\% of the heat leaves through the surface.
-\item The $\sigma(T)$ loop starts at 20\,$^\circ$C, so its first pass is the linear model.
-\end{itemize}
-\emph{Possible handover to speaker 2.}}
+\emph{If asked about the limit:} NKT gives none; we use an Eskom specification for 44--132 kV cables. HV cables are designed for higher stress than MV cables, so it is an upper benchmark, not an acceptance criterion.}
 \end{frame}
-
-% ====================================================== 2. VERIFICATION AND VALIDATION
-\section{2\quad Verification and validation}
 
 \begin{frame}{Electric: convergence, capacitance, conservation \q{Q2.3, Q2.6, Q2.7}}
 \begin{columns}[T]
@@ -248,7 +219,7 @@ NKT datasheet (maximum) & 0.22\\\bottomrule
 \item Current conserved: charging current \IchFE\ A/km $=\omega CV$
 \end{itemize}
 \end{columns}
-\note{\textbf{[0:55 \,|\, clock 4:55]}\par\smallskip 
+\note{\textbf{[0:55 \,|\, clock 4:00]}\par\smallskip 
 \begin{itemize}
 \item $E_{\max}$ converges from below: with linear elements the field is constant per triangle, so the
 first element reports the field slightly inside the $1/r$ peak. Fine mesh: \dEfine\,\% from analytical.
@@ -256,6 +227,82 @@ Refinement is needed at the conductor screen.
 \item The capacitance matches the analytical value to \dCana\,\%, from energy and from charge, and it lies
 below NKT's maximum (\dCnkt\,\%), which is consistent. It is independent of frequency, because $\sigma+j\omega\varepsilon$ cancels.
 \item Current is conserved: the weak form is one current balance per node. The charging current is \IchFE\ A/km, equal to $\omega CV$.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Design: thicker insulation \q{Q2.8}}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\plot{\linewidth}{4.6cm}{radial_thick}
+\column{0.42\textwidth}\small
+\begin{itemize}\small
+\item \textbf{9 mm XLPE} instead of 8 mm, same outer diameter (the outer semicon moves into the filler)
+\item Max.\ field \Egap\ $\rightarrow$ \Ethick\ kV/mm peak (\alert{\dEthick\,\%})
+\item Capacitance and charging current \dCthick\,\%
+\item More margin for voids like the one we modelled
+\end{itemize}
+\end{columns}
+\note{\textbf{[0:20 \,|\, clock 4:20]}\par\smallskip 
+\begin{itemize}
+\item Stress: 9 mm XLPE at the same outer diameter lowers the peak stress by \dEthick\,\%, which gives margin against voids like the one we modelled.
+\item The thicker insulation also lowers the capacitance and the charging current by \dCthick\,\%.
+\end{itemize}
+\emph{Possible handover to speaker 2.}}
+\end{frame}
+
+% ============================================================ 3. MAGNETIC
+\section{3\quad Magnetoquasistatic analysis}
+
+\begin{frame}{Magnetoquasistatic model: conductors and bonding \q{Q3.1--Q3.4}}
+\small
+\[\nabla\times(\nu\nabla\times\mathbf a)=\mathbf j,\qquad \mathbf j=-\sigma(j\omega\mathbf a+\mathbf u_r)\ \text{(massive)},\qquad \textstyle\int_{\Omega_m}j_z\,dA=I_m\]
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}\small
+\item Screens do \emph{not} shield $\mathbf B$: all three cables in a 0.6 m box, $a=0$ on its edge (box $\times$2: magnetic energy \dLbox\,\%, losses \dRacbox\,\%)
+\item Solid Al = \textbf{massive} conductor: net current imposed, eddy currents free
+\item $\delta=\AnaDeltaAl$ mm $>r=7.4$ mm: weak skin effect
+\item Stranded model ($J=I/A$): conductor losses \dRcstr\,\% at 50 Hz, \dRcstrhund\,\% at 500 Hz
+\end{itemize}
+\column{0.5\textwidth}
+\begin{itemize}\small
+\item \textbf{Bonding}: each screen has a voltage $U$ and a current $I$; both ends: $U=0$, single point: $I=0$
+\item Only $\mathbf j=-j\omega\sigma\mathbf a$: screen current set by the arbitrary $a=0$ at the box edge, no defined circuit
+\item Soil, semicons, fillers: $\sigma=0$ ($\delta\gg$ their size)
+\end{itemize}
+\end{columns}
+\note{\textbf{[1:00 \,|\, clock 5:20]}\par\smallskip 
+\begin{itemize}
+\item a--v formulation. The screens do not shield $\mathbf B$, so we need all cables and the soil:
+$a=0$ at 0.3 m. The currents are balanced, so the field decays like $1/r^2$; doubling the box changes the stored magnetic energy by \dLbox\,\% and the losses by \dRacbox\,\%.
+\item The conductor is solid Al, so we use the massive model: the net current is imposed and eddy currents are free.
+The skin depth is \AnaDeltaAl\ mm against a 7.4 mm radius; the stranded model's conductor losses differ by \dRcstr\,\% at 50 Hz but \dRcstrhund\,\% at 500 Hz.
+\item Bonding is a global constraint per screen: $U=0$ for both ends, $I=0$ for single point.
+Using only $j=-j\omega\sigma a$ would hide an implicit $U=0$ relative to the arbitrary $a=0$ at the box edge.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Magnetic results at 350 A \q{Q3.6--Q3.10}}
+\begin{columns}[T]
+\column{0.22\textwidth}\centering
+\map{0.7\linewidth}{m_b}\\[-1pt]\cbB{0.8\linewidth}\\[-1pt]{\scriptsize $|\hat B|$ [mT], max.\ \Bmax}\\[2pt]
+\map{0.7\linewidth}{m_j}\\[-1pt]\cbJ{0.8\linewidth}\\[-1pt]{\scriptsize $|\hat J|$ [A/mm$^2$], Al and Cu}
+\column{0.38\textwidth}\small
+\begin{itemize}\small
+\item $|\hat J|$ in the Al: mean \Javg, max.\ \Jmax\ A/mm$^2$ (proximity)
+\item Losses: conductors \Pcbase, screens \Psbase, total \Ptbase\ kW/km; none in the soil
+\item $R_{AC}$ = \Racbase\ $\Omega$/km $=R_{DC}\,\times$ (1 + \SkinFE\,\% skin and proximity + \ScreenFE\,\% screens)
+\item $L$ = \Lbase\ mH/km at 50 Hz; \Lfdc\ at DC, \Lfhund\ at 500 Hz (screen currents)
+\end{itemize}
+\column{0.4\textwidth}\centering
+\plot{\linewidth}{4.6cm}{losses_bar}
+\end{columns}
+\note{\textbf{[0:55 \,|\, clock 6:15]}\par\smallskip 
+\begin{itemize}
+\item $|B|$ peaks at \Bmax\ mT at the conductor surface; $|J|$ is \Javg\ A/mm$^2$ mean and \Jmax\ maximum (proximity). These are peak amplitudes, not RMS.
+\item Losses per part: \Pcbase\ kW/km in the aluminium, \Psbase\ in the copper screens; the soil carries no current.
+\item $R_{AC}=R_{DC}(1+\SkinFE\,\%+\ScreenFE\,\%)$: the screen losses dominate the increase.
+\item $L$ falls with frequency because the induced screen currents oppose the flux.
 \end{itemize}}
 \end{frame}
 
@@ -279,7 +326,7 @@ $L$, touching [mH/km] & \Ltouching & \NktL\ (NKT)\\\bottomrule
 \item $L$ \dLnkt\,\% from NKT: within the rounding of $X=0.12$ $\Omega$/km
 \end{itemize}
 \end{columns}
-\note{\textbf{[1:00 \,|\, clock 5:55]}\par\smallskip 
+\note{\textbf{[1:00 \,|\, clock 7:15]}\par\smallskip 
 \begin{itemize}
 \item The element size in the metals is at most \MeshHmetalGap\ mm, below 5\,\% of the skin depth. Halving the mesh changes $R_{AC}$ by \dRacfine\,\% and $L$ by \dLfine\,\%. The screen loss is slowest
 (\dPsfine\,\%) because the ring is thin: that is where to refine.
@@ -288,6 +335,78 @@ currents in the rings. Screen current \Isbase\ A against IEC \IecIs.
 \item The skin and proximity part of $R_{AC}$ matches IEC (\IecYsp\,\%); $R_{DC}$ equals NKT's 0.164 by construction of $\sigma_{\rm Al}$.
 \item $L$ for touching cables is \Ltouching\ mH/km against NKT \NktL. That is within NKT's two-digit rounding.
 \end{itemize}}
+\end{frame}
+
+\begin{frame}{Design: single-point bonding \q{Q3.11}}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\plot{0.95\linewidth}{4.6cm}{bonding}
+\column{0.45\textwidth}\small
+\begin{itemize}\small
+\item \textbf{Single-point (or cross-) bonding}: the screen loop is open, no circulating current
+\item Total losses \alert{\dPtSingle\,\%}, $R_{AC}$ \Racbase\ $\rightarrow$ \Racsingle\ $\Omega$/km
+\item Price: \Usingle\ V/km standing voltage on the open end: section length, sheath voltage limiters
+\item Small gain: \CondShare\,\% of the loss is in the conductors
+\end{itemize}
+\end{columns}
+\note{\textbf{[0:25 \,|\, clock 7:40]}\par\smallskip 
+\begin{itemize}
+\item Losses: single-point bonding cuts the total losses by \dPtSingle\,\%. The price is a standing voltage of \Usingle\ V/km
+(section length, sheath voltage limiters).
+\item The gain is small because \CondShare\,\% of the loss is in the conductor, which matches NKT's equal 350 A for both bondings.
+\end{itemize}}
+\end{frame}
+
+% ============================================================ 4. THERMAL
+\section{4\quad Magneto-thermal analysis}
+
+\begin{frame}{Coupled magneto-thermal model \q{Q4.1, Q4.2}}
+\begin{columns}[T]
+\column{0.5\textwidth}\small
+\[-\nabla\cdot(\kappa\nabla T)=p=\tfrac12\sigma(T)|j\omega\hat{\mathbf a}+\hat{\mathbf u}_r|^2\]
+\begin{itemize}\small
+\item Heat source $p$: time-averaged Joule loss of the magnetic solution (real)
+\item Ground surface 1 m up: $-\kappa\,\partial_nT=h(T-15)$, $h$ = 10 W/(m$^2$K)
+\item Sides at $\pm$20 m: $\partial_nT=0$; bottom 20 m deep: $T=15\,^\circ$C
+\item Heat spreads much further than $\mathbf B$ ($\ln r$ vs $1/r^2$): domain $\gg$ magnetic box
+\item One mesh: the magnetic box is part of the soil domain, no interpolation
+\end{itemize}
+\column{0.5\textwidth}\centering
+\includegraphics[width=\linewidth,trim=280 438 280 438,clip]{figures/mesh_domain_edges.png}\\
+{\scriptsize thermal mesh, 40 m $\times$ 20 m: fine near the cables (dark spot at the top), coarse far away}
+\end{columns}
+\note{\textbf{[0:55 \,|\, clock 8:35]}\par\smallskip 
+\begin{itemize}
+\item Heat equation; the source is the time-averaged Joule loss of the complex solution, made real with \texttt{<a>[...]}.
+\item Ground surface: convection with $h=10$ (about 2 from natural convection, \Hrad\ from radiation, plus wind).
+Sides adiabatic, bottom at 15\,$^\circ$C at 20 m.
+\item Why so large: heat does not cancel like $\mathbf B$; it is a net line source decaying like $\ln r$, and its sink is the surface.
+\item One mesh, no interpolation (\TDofsnl\ thermal unknowns). \QsFrac\,\% of the heat leaves through the surface.
+\item The $\sigma(T)$ loop starts at 20\,$^\circ$C, so its first pass is the linear model.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Temperatures at 350 A \q{Q4.4, Q4.5}}
+\begin{columns}[T]
+\column{0.26\textwidth}\centering
+\map{0.6\linewidth}{t_cables_nl}\\[-1pt]\cbTc{0.75\linewidth}\\[-1pt]{\scriptsize $T$ in the cables [$^\circ$C]}\\[2pt]
+\map{0.6\linewidth}{t_soil_nl}\\[-1pt]\cbTs{0.75\linewidth}\\[-1pt]{\scriptsize $T$ in the soil [$^\circ$C]}
+\column{0.74\textwidth}\small
+\begin{itemize}\small
+\item Hot spot \alert{\Tcnl\,$^\circ$C} in the lower cables B and C (A: $-$\dTcAlow\ K); XLPE limit 90\,$^\circ$C
+\item Max.\ ground-surface temperature \Tsnl\,$^\circ$C, right above the cables
+\item Surface fixed at 15\,$^\circ$C instead of convection: \Tcnliso\,$^\circ$C (convection adds \dTcIso\ K)
+\end{itemize}
+\plot{0.9\linewidth}{3.8cm}{surface_profile}
+\end{columns}
+\note{\textbf{[0:55 \,|\, clock 9:30]}\par\smallskip 
+\begin{itemize}
+\item Hot spot \Tcnl\,$^\circ$C in the two lower cables; the top one is \dTcAlow\ K cooler because it is closer to the surface.
+\item The aluminium is isothermal; the temperature drops across the XLPE and mostly across the soil.
+\item The ground above the trefoil warms by \dTsurf\ K. With an isothermal surface the hot spot is \Tcnliso: convection adds \dTcIso\ K.
+The profile shows the sensitivity to $h$.
+\end{itemize}
+\emph{Possible handover to speaker 3.}}
 \end{frame}
 
 \begin{frame}{Thermal: convergence, IEC 60287 and the NKT rating \q{Q4.3, Q4.6}}
@@ -309,95 +428,18 @@ FE, convection $h=10$ & \Tcnl & \Amptrefoil\\\bottomrule
 \end{tabular}}\\[4pt]
 \begin{itemize}\small
 \item Hot spot vs default: coarse mesh \dTcCoarse\ K, fine \dTcFine\ K, 40 m domain \dTcDom\ K
-\item FE reproduces the NKT rating within a few kelvin
-\item Differences: convection at the surface (\dTcIso\ K), IEC trefoil formula vs 2D heat flow, screen eddy losses, 0.5 mm gap
+\item FE ampacity: the current at which the hot spot reaches 90\,$^\circ$C (secant search on $I^2$, each step a coupled solve)
+\item FE reproduces the NKT rating within a few kelvin. Differences: convection at the surface (\dTcIso\ K), IEC trefoil formula vs 2D heat flow, screen eddy losses, 0.5 mm gap
 \end{itemize}
 \end{columns}
-\note{\textbf{[1:10 \,|\, clock 7:05]}\par\smallskip 
+\note{\textbf{[1:10 \,|\, clock 10:40]}\par\smallskip 
 \begin{itemize}
 \item Verification: the hot spot moves by \dTcCoarse\ K on the coarse mesh, \dTcFine\ K on the fine one and \dTcDom\ K with a 40 m domain, so mesh and domain are adequate.
 \item IEC ladder: $T_1$, $T_3$, and the Kennelly-based trefoil formula for $T_4$; $R(\theta)$ and $\lambda_1$ iterated with temperature.
 \item IEC gives \IecTheta\,$^\circ$C at 350 A and \IecAmp\ A at 90\,$^\circ$C: it confirms the datasheet with our data.
-\item FE: \Tcnl\,$^\circ$C with convection, \Tcnliso\ isothermal; FE ampacity \Amptrefoil\ A (\dNkttrefoil\,\%).
+\item FE: \Tcnl\,$^\circ$C with convection, \Tcnliso\ isothermal. For the FE ampacity GetDP repeats the coupled solve with the losses scaled by $(I/350)^2$, a secant search on $I^2$ until the hot spot is within 0.01 K of 90\,$^\circ$C: \Amptrefoil\ A (\dNkttrefoil\,\%).
 \item Differences: the surface condition, IEC's empirical trefoil formula versus real 2D conduction, the FE screen
 eddy losses, and the gap. All of these are inside the assumption uncertainty: $h$ from 5 to 20 gives \Tcnlhfive\ to \Tcnlhtwenty\,$^\circ$C, halving the filler $\kappa$ gives +\dTfiller\ K.
-\end{itemize}}
-\end{frame}
-
-% ================================================================ 3. RESULTS
-\section{3\quad Results}
-
-\begin{frame}{Electric stress: healthy and with an air void \q{Q2.4, Q2.5}}
-\begin{columns}[T]
-\column{0.26\textwidth}\centering
-\map{0.62\linewidth}{e_field_cmp}\\{\scriptsize $|\hat E|$, healthy}\\[2pt]
-\map{0.62\linewidth}{e_field_defect_zoom}\\{\scriptsize air void, $r=8.8$ mm}\\[1pt]
-\cbE{0.75\linewidth}\\[-1pt]{\scriptsize $|\hat E|$ [kV/mm], both maps}
-\column{0.74\textwidth}
-\plot{\linewidth}{3.0cm}{radial_defect}\\[-3pt]\small
-\begin{itemize}\small
-\item Healthy: \AnaEirms\ / \AnaEorms\ kV/mm RMS at the conductor / insulation screen, limits 8 / 4 (Eskom): \alert{43\,\% of the limit}
-\item Field in the void: \alert{\Vmeandefect--\Edefect\ kV/mm}, $\VoidRatio\times$ the healthy field (theory \AnaVoidFactor$\times$)
-\item Above air breakdown (\AnaEb--\AnaEbPaschen\ kV/mm): \alert{partial discharges at rated voltage}, so \alert{not withstood}
-\end{itemize}
-\end{columns}
-\src{2D void = infinitely long channel; a real spherical void gives \AnaSphereFactor$\times$ instead of \AnaVoidFactor$\times$, so 2D is conservative. Air breakdown: VSSUT HV notes; Bean et al.\ 2020.}
-\note{\textbf{[1:10 \,|\, clock 8:20]}\par\smallskip 
-\begin{itemize}
-\item Healthy: FE \Egap\ kV/mm peak at the conductor screen (analytical \AnaEi), \AnaEirms\ kV/mm RMS, against a limit of 8. The healthy cable uses 43\,\% of the admissible stress.
-\item Defect: a 0.5 mm air void centred at $r=8.8$ mm, its edge 0.75 mm from the conductor screen, where the stress is highest.
-In 2D this is an infinite channel along the cable. Relative to $E_0=$\,\AnaEzero\ kV/mm, the healthy peak field at $r=8.8$ mm, a sphere would see $\AnaSphereFactor\,E_0$ instead of $\AnaVoidFactor\,E_0$, so our 2D estimate is conservative.
-\item The field in the void is \Vmeandefect\ kV/mm ($\VoidRatio E_0$). Air breaks down at about
-\AnaEb\ kV/mm across 0.5 mm, so partial discharges start at rated voltage (inception $\approx$\PdInception\ kV, below 19 kV).
-The bulk XLPE survives, but repeated discharges erode the cavity and grow trees: \textbf{not withstood}.
-\end{itemize}
-\emph{If asked about the limit:} NKT gives none; we use an Eskom specification for 44--132 kV cables. HV cables are designed for higher stress than MV cables, so it is an upper benchmark, not an acceptance criterion.}
-\end{frame}
-
-\begin{frame}{Magnetic results at 350 A \q{Q3.6--Q3.10}}
-\begin{columns}[T]
-\column{0.22\textwidth}\centering
-\map{0.7\linewidth}{m_b}\\[-1pt]\cbB{0.8\linewidth}\\[-1pt]{\scriptsize $|\hat B|$ [mT], max.\ \Bmax}\\[2pt]
-\map{0.7\linewidth}{m_j}\\[-1pt]\cbJ{0.8\linewidth}\\[-1pt]{\scriptsize $|\hat J|$ [A/mm$^2$], Al and Cu}
-\column{0.38\textwidth}\small
-\begin{itemize}\small
-\item $|\hat J|$ in the Al: mean \Javg, max.\ \Jmax\ A/mm$^2$ (proximity)
-\item Losses: conductors \Pcbase, screens \Psbase, total \Ptbase\ kW/km; none in the soil
-\item $R_{AC}$ = \Racbase\ $\Omega$/km $=R_{DC}\,\times$ (1 + \SkinFE\,\% skin and proximity + \ScreenFE\,\% screens)
-\item $L$ = \Lbase\ mH/km at 50 Hz; \Lfdc\ at DC, \Lfhund\ at 500 Hz (screen currents)
-\end{itemize}
-\column{0.4\textwidth}\centering
-\plot{\linewidth}{4.6cm}{losses_bar}
-\end{columns}
-\note{\textbf{[0:55 \,|\, clock 9:15]}\par\smallskip 
-\begin{itemize}
-\item $|B|$ peaks at \Bmax\ mT at the conductor surface; $|J|$ is \Javg\ A/mm$^2$ mean and \Jmax\ maximum (proximity). These are peak amplitudes, not RMS.
-\item Losses per part: \Pcbase\ kW/km in the aluminium, \Psbase\ in the copper screens; the soil carries no current.
-\item $R_{AC}=R_{DC}(1+\SkinFE\,\%+\ScreenFE\,\%)$: the screen losses dominate the increase.
-\item $L$ falls with frequency because the induced screen currents oppose the flux.
-\end{itemize}
-\emph{Possible handover to speaker 3.}}
-\end{frame}
-
-\begin{frame}{Temperatures at 350 A \q{Q4.4, Q4.5}}
-\begin{columns}[T]
-\column{0.26\textwidth}\centering
-\map{0.6\linewidth}{t_cables_nl}\\[-1pt]\cbTc{0.75\linewidth}\\[-1pt]{\scriptsize $T$ in the cables [$^\circ$C]}\\[2pt]
-\map{0.6\linewidth}{t_soil_nl}\\[-1pt]\cbTs{0.75\linewidth}\\[-1pt]{\scriptsize $T$ in the soil [$^\circ$C]}
-\column{0.74\textwidth}\small
-\begin{itemize}\small
-\item Hot spot \alert{\Tcnl\,$^\circ$C} in the lower cables B and C (A: $-$\dTcAlow\ K); XLPE limit 90\,$^\circ$C
-\item Max.\ ground-surface temperature \Tsnl\,$^\circ$C, right above the cables
-\item Surface fixed at 15\,$^\circ$C instead of convection: \Tcnliso\,$^\circ$C (convection adds \dTcIso\ K)
-\end{itemize}
-\plot{0.9\linewidth}{3.8cm}{surface_profile}
-\end{columns}
-\note{\textbf{[0:55 \,|\, clock 10:10]}\par\smallskip 
-\begin{itemize}
-\item Hot spot \Tcnl\,$^\circ$C in the two lower cables; the top one is \dTcAlow\ K cooler because it is closer to the surface.
-\item The aluminium is isothermal; the temperature drops across the XLPE and mostly across the soil.
-\item The ground above the trefoil warms by \dTsurf\ K. With an isothermal surface the hot spot is \Tcnliso: convection adds \dTcIso\ K.
-The profile shows the sensitivity to $h$.
 \end{itemize}}
 \end{frame}
 
@@ -421,10 +463,10 @@ $T_{\rm surface}$ [$^\circ$C] & \Tslin & \Tsnl & \\\bottomrule
 \begin{itemize}\small
 \item Hotter Al: lower $\sigma$, so losses \dPtNL\,\%
 \item Screen loss \emph{drops}: more resistive screen, less current ($\lambda_1\approx X^2/(R_sR)$)
-\item \alert{Linear model not conservative}: \AmpLin\ A instead of \Amptrefoil\ A
+\item \alert{Linear model not conservative}: \AmpLin\ A ($T-15\propto I^2$) instead of \Amptrefoil\ A
 \end{itemize}
 \end{columns}
-\note{\textbf{[1:00 \,|\, clock 11:10]}\par\smallskip 
+\note{\textbf{[1:00 \,|\, clock 11:40]}\par\smallskip 
 \begin{itemize}
 \item Criterion: relative $L_2$ increment of all nodal temperatures below $10^{-6}$. It takes \Nitnl\ iterations on every mesh.
 The rate is \ConvRate\ per iteration, roughly $\alpha\Delta T/(1+\alpha(T-20))$: far from thermal runaway.
@@ -434,26 +476,8 @@ $B$ and $L$ barely move, because the currents are imposed; peak $J$ drops \dJNL\
 \end{itemize}}
 \end{frame}
 
-% ==================================== 4. DESIGN AND ADDITIONAL INVESTIGATION
-\section{4\quad Design and additional investigation}
-
-\begin{frame}{Design: lower stress, lower losses \q{Q2.8, Q3.11}}
-\begin{columns}[T]
-\column{0.5\textwidth}
-\plot{\linewidth}{3.9cm}{radial_thick}\\[-2pt]\small
-\textbf{9 mm XLPE} (same outer diameter): max.\ field \Egap\ $\rightarrow$ \Ethick\ kV/mm (\alert{\dEthick\,\%}), more margin for voids
-\column{0.5\textwidth}
-\plot{0.95\linewidth}{3.9cm}{bonding}\\[-2pt]\small
-\textbf{Single-point bonding}: no circulating screen current, losses \alert{\dPtSingle\,\%}, $R_{AC}$ \Racbase\ $\rightarrow$ \Racsingle\ $\Omega$/km
-\end{columns}
-\note{\textbf{[0:45 \,|\, clock 12:00]}\par\smallskip 
-\begin{itemize}
-\item Stress: 9 mm XLPE at the same outer diameter lowers the peak stress by \dEthick\,\%, which gives margin against voids like the one we modelled.
-\item Losses: single-point bonding cuts the total losses by \dPtSingle\,\%. The price is a standing voltage of \Usingle\ V/km
-(section length, sheath voltage limiters). The gain is small because \CondShare\,\% of the loss is in the
-conductor, which matches NKT's equal 350 A for both bondings.
-\end{itemize}}
-\end{frame}
+% ============================================================ 5. ARRANGEMENT
+\section{5\quad Additional investigation}
 
 \begin{frame}{Additional investigation: arrangement and bonding \q{Section 5}}
 \begin{columns}[T]
@@ -476,11 +500,11 @@ flat +70 mm, single point & \Psflatsevsp & \Lflatsevsp & \Tcflatsevsp\\\bottomru
 \item All six FE ampacities within \dNktMin\ to \dNktMax\,\% of NKT
 \end{itemize}
 \end{columns}
-\src{Topic: our own choice. Ampacity: found by GetDP, secant search on $I^2$ until $T_{\max}=90\,^\circ$C.}
-\note{\textbf{[1:10 \,|\, clock 13:10]}\par\smallskip 
+\src{Topic: our own choice. Ampacity: as for the trefoil in Section 4, secant search on $I^2$ until $T_{\max}=90\,^\circ$C.}
+\note{\textbf{[1:10 \,|\, clock 12:50]}\par\smallskip 
 \begin{itemize}
 \item The topic was free, so we chose arrangement times bonding: NKT gives six rating rows to validate against.
-\item Ampacity: GetDP repeats the coupled solve, with a secant search on $I^2$, until the hot spot is within 0.01 K of 90\,$^\circ$C.
+\item Each case: the coupled model of Section 4 at 350 A, then the same ampacity search as for the trefoil.
 \item All six are within \dNktMin\ to \dNktMax\,\% of NKT, and the trends are reproduced. Close trefoil and close flat are
 equivalent. Spacing by 70 mm helps little with both ends bonded: the screen loss rises from \Pstrefoil\ to \Psflatsev\ kW/km.
 With single-point bonding it helps a lot: \Ampflatsevsp\ A against NKT 380.
@@ -500,7 +524,7 @@ Flat, 70 mm apart, single point (S5) & ampacity \Ampflatsevsp\ A instead of \Amp
 \item For 350 A: the rated trefoil is at its limit (FE \Tcnl\,$^\circ$C); single-point bonding brings it to \Tctrefoilsp\,$^\circ$C
 \item For more current: flat, 70 mm apart, single-point or cross-bonded (\Ampflatsevsp\ A)
 \end{itemize}
-\note{\textbf{[0:35 \,|\, clock 13:45]}\par\smallskip 
+\note{\textbf{[0:35 \,|\, clock 13:25]}\par\smallskip 
 Three proposals, each with its gain and its price: thicker XLPE for the stress, single-point or cross-bonding for
 the losses, and a spaced flat formation for the ampacity. For the specified 350 A, the rated trefoil is at its limit;
 single-point bonding brings it to \Tctrefoilsp\,$^\circ$C. For more current, use the spaced flat formation with single-point bonding.}
@@ -517,7 +541,7 @@ single-point bonding brings it to \Tctrefoilsp\,$^\circ$C. For more current, use
 \item \textbf{Design}: 9 mm XLPE for the stress, single-point bonding for the losses, spaced flat formation for more current
 \item Limits: 2D (no lay, no cable ends), constant soil (no drying), steady state
 \end{itemize}
-\note{\textbf{[0:40 \,|\, clock 14:25]}\par\smallskip 
+\note{\textbf{[0:40 \,|\, clock 14:05]}\par\smallskip 
 One geometry and one mesh for three coupled models, each section one Run button. Verified against analytical solutions and IEC, validated
 against the datasheet: 350 A gives \Tcnl\,$^\circ$C against 90 and IEC's \IecTheta. The insulation is healthy;
 a small void would discharge. The temperature-dependent conductivity matters for rating.
@@ -542,7 +566,7 @@ Nonlinear iterations & -- & \Nitnl & --\\\bottomrule
 \end{tabularx}\\[5pt]
 $^*$ analytical (Appendix B, IEC 60287) or datasheet (NKT), as stated. 350 A RMS, 50 Hz, 0.5 mm gap, solid Al with eddy currents,
 both ends bonded, $h$=10 W/(m$^2$K), default mesh unless stated. Linear = $\sigma$ at 20\,$^\circ$C.
-\note{\textbf{[0:15 \,|\, clock 14:40]}\par\smallskip 
+\note{\textbf{[0:15 \,|\, clock 14:20]}\par\smallskip 
 Table 1 collects everything; leave it on screen for the questions. The appendix has one slide per
 question (Q1.1 to Q4.9, plus Section 5), each starting with the assignment question, and two slides with the
 required field maps (void; linear vs $\sigma(T)$). Spare time: about 20 seconds.}

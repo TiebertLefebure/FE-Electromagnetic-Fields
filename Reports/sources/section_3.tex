@@ -25,14 +25,24 @@ Displacement current is neglected (\(\omega\varepsilon\ll\sigma\) in the metals;
 current is \AnaIch\ A/km against 350 A).
 
 \textbf{Regions.} Conducting: aluminium (21--23) and copper (71--73). Semicons
-(\(2\cdot10^{-3}\) S/m), XLPE, fillers, PE and soil (skin depth \AnaDeltaSoil\ m) carry negligible eddy
-current: \(\sigma=0\). Everything has \(\mu_r=1\).
+(\(2\cdot10^{-3}\) S/m), XLPE, fillers, PE and soil carry negligible eddy current: \(\sigma=0\). For the soil
+(\(\sigma_{\rm soil}=0.01\) S/m) the skin depth is
+\[
+\delta=\sqrt{\frac{2}{\omega\mu_0\sigma}}=\sqrt{\frac{2}{2\pi\cdot50\cdot4\pi\cdot10^{-7}\cdot0.01}}=\AnaDeltaSoil\ {\rm m},
+\]
+three orders of magnitude larger than the 0.6 m box. Everything has \(\mu_r=1\).
 
 \textbf{Truncation.} The box edge is group 120, \(\approx7\) cable spacings from the centre. The
-screen currents also nearly cancel (\(|\sum\hat I_s|=\)\,\IsSum\ A against \IsPeak\ A peak), hence the
-multipole decay. Doubling the box changes \(L\) by \dLbox\,\% and \(R_{AC}\) by \dRacbox\,\%.
+screen currents also nearly cancel: \(|\sum_{\rm 3\ rings}\hat I_s|=\bigl|\int_{\rm 3\ rings}\hat j_z\,dA\bigr|=\)\,\IsSum\ A,
+against the peak current of one screen \(\sqrt2\,I_s=\)\,\IsPeak\ A. With no net current left in the box the
+field decays as a multipole (\(1/r^2\) or faster). To check the truncation we double the box (half-width
+0.3 \(\to\) 0.6 m) and compare the two global quantities that summarise the solution: the inductance
+from the stored magnetic energy, \(L=\int\nu|\hat{\mathbf b}|^2dA/(3\hat I^2)\), and the AC resistance from the
+Joule losses, \(R_{AC}=\int|\hat{\mathbf j}|^2/(2\sigma)\,dA/(3I^2)\) (both derived in Q3.9--Q3.10). \(L\) changes by
+\(L_{0.6}/L_{0.3}-1=\Lbox/\Lbase-1=\)\,\dLbox\,\% and \(R_{AC}\) by \(\Racbox/\Racbase-1=\)\,\dRacbox\,\%.
+\(L\) is the sensitive one, because it integrates the field all the way to the boundary.
 
-\textbf{Net and eddy currents.} \(\hat I_k=494.97\angle(0,-120^\circ,+120^\circ)\) A is the net current of
+\textbf{Net and eddy currents.} \(\hat I_k=\sqrt2\cdot350=494.97\angle(0,-120^\circ,+120^\circ)\) A (peak) is the net current of
 each aluminium region. In a massive region, \(j_z=I_m/A_m+j_{\rm eddy}\) with \(\int_{\Omega_m}j_{\rm eddy}\,dA=0\):
 the eddy part only moves current from one side of the region to the other (skin effect from the region's own
 field, proximity effect from the other phases). It carries no net current but raises the losses above the DC
@@ -51,10 +61,17 @@ each massive region carries one global pair \((U,I)\).}\end{center}
 \section*{Q3.2 Conductor model: massive vs stranded}
 \assignmentquestion{\QuestionThreeTwo}
 \answer{\AnsThreeTwo}
-In the copper, \(\delta_{\rm Cu}=\)\,\AnaDeltaCu\ mm against a 0.45 mm screen ring.
+\textbf{Skin depths.} \(\delta=\sqrt{2/(\omega\mu_0\sigma)}\) at \(\omega=2\pi\cdot50\) rad/s, with
+\(\sigma_{\rm Al}=1/(R_{DC}\,\pi r_c^2)=1/(0.164\cdot10^{-3}\cdot\pi\cdot0.0074^2)=3.54\cdot10^7\) S/m (Section 1) and
+\(\sigma_{\rm Cu}=5.80\cdot10^7\) S/m:
+\begin{gather*}
+\delta_{\rm Al}=\sqrt{\frac{2}{2\pi\cdot50\cdot4\pi\cdot10^{-7}\cdot3.54\cdot10^{7}}}\ {\rm m}=\AnaDeltaAl\ {\rm mm},\\
+\delta_{\rm Cu}=\sqrt{\frac{2}{2\pi\cdot50\cdot4\pi\cdot10^{-7}\cdot5.80\cdot10^{7}}}\ {\rm m}=\AnaDeltaCu\ {\rm mm},
+\end{gather*}
+against a 7.4 mm conductor radius and a 0.45 mm screen ring.
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}\toprule
-& \(P_{\rm cond}\) [kW/km] & \(P_{\rm screen}\) [kW/km] & \(R_{\rm cond}\) [\(\Omega\)/km] & \(L\) [mH/km]\\\midrule
+& \(P_c\) [kW/km] & \(P_s\) [kW/km] & \(R_{\rm cond}\) [\(\Omega\)/km] & \(L\) [mH/km]\\\midrule
 (a) stranded, 50 Hz & \Pcstranded & \Psstranded & \Rcstranded & \Lstranded\\
 (b) massive, 50 Hz & \Pcbase & \Psbase & \Rcbase & \Lbase\\
 (a) stranded, 500 Hz & \Pcstrandedfhund & \Psstrandedfhund & \Rcstrandedfhund & \Lstrandedfhund\\
@@ -64,16 +81,32 @@ In the copper, \(\delta_{\rm Cu}=\)\,\AnaDeltaCu\ mm against a 0.45 mm screen ri
 \begin{center}\def\figw{0.85\linewidth}\def\figh{5cm}\input{figures/style.tex}\input{figures/j_profile.tex}
 \figcap{Current density across phase A: the massive conductor carries more current on the side facing the
 other two phases (proximity) and near its surface (skin); the stranded model imposes a uniform \(\hat I/A\).}\end{center}
-The skin + proximity increase over the FE DC value compares with
-\(y_s+y_p=\IecYs+\IecYp=\IecYsp\,\%\) from the IEC 60287 method [KTH, ELEK]. At 500 Hz the stranded model underestimates
-\(R_{\rm cond}\) by \dRcstrhund\,\%: it is not acceptable for a solid conductor at higher frequency.
+\textbf{How the table is computed.}
+\begin{itemize}\setlength\itemsep{0pt}
+\item \(P_c\), \(P_s\): \(\int|\hat{\mathbf j}|^2/(2\sigma)\,dA\) summed over the three conductors
+or the three screens (Q3.8). In the stranded model \(\hat{\mathbf j}=\hat I_k/A\) is imposed, so
+\(P_c=3I^2R_{DC}\) at every frequency.
+\item \(R_{\rm cond}=P_c/(3I^2)\) with \(I=350\) A RMS, e.g.\ \(\Pcbase\cdot10^3/(3\cdot350^2)\) W/(m\,A\textsuperscript2)
+\(=\)\,\Rcbase\ \(\Omega\)/km. These are conductor losses only, without the screen losses that \(R_{AC}\) includes (Q3.9).
+\item \(L=\int\nu|\hat{\mathbf b}|^2dA/(3\hat I^2)\) over the whole box (Q3.10). This energy route is
+the only one for the stranded model, whose conductors have no voltage \(U\).
+\end{itemize}
+Comparisons (ratio \(-1\)): stranded/massive \(R_{\rm cond}=\Rcstranded/\Rcbase-1=\)\,\dRcstr\,\% and
+\(L=\Lstranded/\Lbase-1=\)\,\dLstr\,\%; skin + proximity \(R_{\rm cond}(50\ {\rm Hz})/R_{DC}-1=\Rcbase/\Racfdc-1=\)\,\SkinFE\,\%
+(\(R_{DC}\): FE at 0.01 Hz); at 500 Hz stranded/massive \(R_{\rm cond}=\Rcstrandedfhund/\Rcfhund-1=\)\,\dRcstrhund\,\%,
+so the stranded model is not acceptable for a solid conductor at higher frequency.
 (The stranded \(R\) is 0.02\,\% below 0.164 because the 12-arc polygon has 0.02\,\% less area.)
 
-\textbf{How the table is computed.} \(P\): \(\int|\hat{\mathbf j}|^2/(2\sigma)\,dA\) over the three conductors or
-the three screens (Q3.8). In the stranded model \(\hat{\mathbf j}\) is the imposed \(\hat I_k/A_k\), so
-\(P_{\rm cond}=3I^2R_{DC}\) at every frequency. \(R_{\rm cond}=P_{\rm cond}/(3I^2)\) with \(I=350\) A RMS:
-conductor losses only, without the screen losses that \(R_{AC}\) includes (Q3.9). \(L\): stored magnetic energy
-over the whole box (Q3.10), the only route for the stranded model, whose conductors have no voltage \(U\).
+\textbf{IEC 60287 skin and proximity factors} [KTH, eqs.~(4.6)--(4.9)], with \(k_s=k_p=1\) for a solid round
+conductor [ELEK], \(R'=0.164\cdot10^{-3}\) \(\Omega\)/m the DC resistance, \(d_c=14.8\) mm the conductor diameter and
+\(s=43.5\) mm the spacing:
+\[
+x^4=\Bigl(\frac{8\pi f}{R'}\,10^{-7}\Bigr)^2,\qquad
+y_s=\frac{x^4}{192+0.8x^4},\qquad
+y_p=y_s\Bigl(\frac{d_c}{s}\Bigr)^2\Bigl[0.312\Bigl(\frac{d_c}{s}\Bigr)^2+\frac{1.18}{y_s+0.27}\Bigr].
+\]
+This gives \(y_s=\)\,\IecYs\,\%, \(y_p=\)\,\IecYp\,\%, together \IecYsp\,\%, so
+\(R=R'(1+y_s+y_p)=\)\,\IecRcond\ \(\Omega\)/km, to compare with the FE \(R_{\rm cond}\).
 
 \codeguide{\mfile: \texttt{Flag\_Conductor}, \texttt{DomainS0\_Mag}, \texttt{js0}.}
 {Gmsh: \textbf{Magnetic > Conductor model} = Stranded (also with \textbf{Cable > Frequency} = 500), \textbf{Run}.
@@ -87,16 +120,29 @@ In GetDP, both-end bonding (ideal earth leads at both ends) is the constraint \t
 with \(U_m=0\); single-point bonding (one end open) is \texttt{Current\_2D} with \(I_m=0\).
 \begin{center}\small
 \begin{tabular}{@{}lrrr@{}}\toprule
-& Screen current [A RMS] & \(P_{\rm screen}\) [kW/km] & \(P_{\rm screen}/P_{\rm cond}\) [\%]\\\midrule
+& Screen current [A RMS] & \(P_s\) [kW/km] & \(P_s/P_c\) [\%]\\\midrule
 Both ends, FE & \Isbase & \Psbase & \LamFE\\
 Both ends, IEC 60287 \(\lambda_1'\) & \IecIs & \IecPs & \IecLam\\
 Single point, FE & 0 & \Pssingle & \EddyFE\\\bottomrule
 \end{tabular}
 \end{center}
-IEC: \(\lambda_1'=\frac{R_s/R}{1+(R_s/X)^2}\) with \(R_s=\)\,\IecRs\ \(\Omega\)/km and
-\(X=2\omega\cdot10^{-7}\ln(2s/d)=\)\,\IecX\ \(\Omega\)/km [KTH]. The FE screen loss also contains eddy currents
-inside each ring (seen alone in the single-point case, \Pssingle\ kW/km), which IEC treats separately.
-The FE circulating part, \PcircFE\ kW/km, is \dPcirc\,\% from IEC, and the FE screen current \dIs\,\%.
+\textbf{How the table is computed.} FE, one solve at \(I=350\) A RMS: \(I_s=\bigl|\int_{\rm ring\ A}\hat j_z\,dA\bigr|/\sqrt2\),
+\(P_s=\sum_{\rm 3\ rings}\int|\hat{\mathbf j}|^2/(2\sigma)\,dA\), and the ratio to \(P_c=\)\,\Pcbase\ kW/km
+of the same run. With single-point bonding \(I_s=0\) is imposed, so the remaining screen loss is eddy current only.
+IEC 60287 [KTH, eqs.~(4.12)--(4.14)], with \(s=43.5\) mm the centre spacing, \(d=35.25\) mm the mean ring
+diameter and \(R=\)\,\IecRcond\ \(\Omega\)/km the conductor AC resistance (Q3.2):
+\[
+R_s=\frac{1}{\sigma_{\rm Cu}A_s}=\IecRs\ \tfrac{\Omega}{\rm km},\quad
+X=2\omega\cdot10^{-7}\ln\frac{2s}{d}=\IecX\ \tfrac{\Omega}{\rm km},\quad
+I_s=\frac{XI}{\sqrt{R_s^2+X^2}}=\IecIs\ {\rm A},
+\]
+\[
+\lambda_1'=\frac{R_s/R}{1+(R_s/X)^2}=\frac{\IecRs/\IecRcond}{1+(\IecRs/\IecX)^2}=\IecLam\,\%,\qquad
+P_s=\lambda_1'\cdot3I^2R=\IecPs\ {\rm kW/km}.
+\]
+\(\lambda_1'\) covers the circulating current only; IEC's eddy-current factor \(\lambda_1''\) is not computed. So the FE
+circulating part, \(P_{s,\rm both}-P_{s,\rm single}=\Psbase-\Pssingle=\)\,\PcircFE\ kW/km, is compared with it:
+\dPcirc\,\%; the screen current differs by \(\Isbase/\IecIs-1=\)\,\dIs\,\%.
 
 \begin{center}\input{figures/bonding_schematic.tex}
 \figcap{The two bonding conditions as global constraints per screen: \(U_s=0\) closes the loop (both ends),
@@ -118,7 +164,7 @@ represented. With a global \((U,I)\) per region the circuit is explicit.
 Simplification & Effect\\\midrule
 0.5 mm gap instead of touching & \(L\) \dLtouch\,\%, \(R_{AC}\) \dRactouch\,\%, screen loss \dPstouch\,\%\\
 Wires + tape \(\to\) ring of equal area & same DC resistance; lay (axial field) not representable in 2D\\
-Ring position (assumed mid-layer) & \(\pm2\) mm on the ring diameter changes \(X\) by \(\pm7\,\%\), \(\lambda_1\) by \(\approx\pm13\,\%\): \(\pm0.4\) kW/km\\
+Ring position (assumed mid-layer) & \(\pm2\) mm on the ring diameter changes \(X\) by \(\mp6\,\%\), \(\lambda_1'\) by \(+13/{-12}\,\%\): \(+0.43/{-0.39}\) kW/km\\
 Semicons, fillers, PE, soil \(\sigma=0\) & skin depths of km: eddy losses negligible\\
 Circle as 12-arc polygon & conductor area \(-0.02\,\%\)\\\bottomrule
 \end{tabular}
@@ -128,18 +174,50 @@ Circle as 12-arc polygon & conductor area \(-0.02\,\%\)\\\bottomrule
 The metals, the other cables and their spacing matter through proximity, mutual flux and screen
 induction.
 
+\textbf{How the table is computed.}
+\begin{itemize}\setlength\itemsep{0pt}
+\item Gap: two runs, 0.5 mm gap (\(s=43.5\) mm) and touching (\(s=43.0\) mm), with relative change
+(gap \(-\) touching)/touching.
+\(L\): \((\Lbasefive-\Ltouchingfive)/\Ltouchingfive=\)\,\dLtouch\,\%;
+\(R_{AC}\): \((\Racbasefive-\Ractouchingfive)/\Ractouchingfive=\)\,\dRactouch\,\%;
+screen loss: \((\Psbase-\Pstouching)/\Pstouching=\)\,\dPstouch\,\%.
+\item Ring of equal area: \(R_s=1/(\sigma_{\rm Cu}A_s)\) depends only on the copper area \(A_s=50\) mm\textsuperscript2,
+so the DC resistance of the screen is unchanged.
+\item Ring position: the IEC formulas of Q3.3 with the mean ring diameter \(d=35.25\pm2\) mm.
+With \(2s=87\) mm, \(X=2\omega\cdot10^{-7}\ln(2s/d)\) gives 0.06044 and 0.05330 \(\Omega\)/km against 0.05676 \(\Omega\)/km
+(\(+6.5\) and \(-6.1\,\%\)).
+\(\lambda_1'=\frac{R_s/R}{1+(R_s/X)^2}\), with \(R_s=\IecRs\) \(\Omega\)/km and \(R_s/R=2.093\), gives 6.24 and 4.88\,\% against
+\IecLam\,\% (\(+13.0\) and \(-11.6\,\%\)), so \(\Delta P_s=P_s\,\Delta\lambda_1'/\lambda_1'\) with
+\(P_s=\IecPs\) kW/km is \(+0.43\) and \(-0.39\) kW/km.
+\item \(\sigma=0\): skin depths \(\delta=\sqrt{2/(\omega\mu_0\sigma)}\) of \AnaDeltaSoil\ m in the soil
+(\(\sigma=0.01\) S/m) and \(\approx\)1.6 km in the semicons (\(\sigma=2\cdot10^{-3}\) S/m), against a 0.6 m box.
+\end{itemize}
+
 \codeguide{\setupfile{parameters.pro}: \texttt{JacketGap}, \texttt{rWireIn}. \mfile: \texttt{Insulation} group.}
 {Gmsh: \textbf{Geometry > Jacket gap} = 0, \textbf{Run}. \runall: case \texttt{touching}.}{\texttt{L\_mH\_km.dat}, \texttt{R\_ac\_ohm\_km.dat}.}
 
 \section*{Q3.5 Mesh quality and convergence}
 \assignmentquestion{\QuestionThreeFive}
 \answer{\AnsThreeFive}
-The metal element size \MeshHmetalGap\ mm is the edge of the equilateral triangle with the area of
-the largest element; the usual rule is \(h\lesssim\delta/3\). The 0.45 mm screen has one or two
-elements across.
+The metal element size is the edge of the equilateral triangle with the area \(A_e\) of the largest
+element in the aluminium and copper:
+\[
+h=\max_{e\in{\rm metals}}\sqrt{\frac{4A_e}{\sqrt3}}=\MeshHmetalGap\ {\rm mm},\qquad
+\frac{h}{\delta_{\rm Cu}}=\frac{\MeshHmetalGap}{\AnaDeltaCu}=\MeshHdCu\,\%,\quad\frac{h}{\delta_{\rm Al}}=\frac{\MeshHmetalGap}{\AnaDeltaAl}=\MeshHdAl\,\%;
+\]
+the usual rule is \(h\lesssim\delta/3\). The 0.45 mm screen has one or two
+elements across. The changes in the answer are (fine \(-\) default)/default:
+\[
+\begin{gathered}
+R_{AC}:\ \frac{\Racfine-\Racbase}{\Racbase}=\dRacfine\,\%,\qquad
+L:\ \frac{\Lfine-\Lbase}{\Lbase}=\dLfine\,\%,\\
+P_s:\ \frac{\Psfinethree-\Psbasethree}{\Psbasethree}=\dPsfine\,\%.
+\end{gathered}
+\]
+DoFs: the number of unknowns GetDP reports.
 \begin{center}\small
 \begin{tabular}{@{}rrrrrr@{}}\toprule
-MeshFactor & DoFs & \(R_{AC}\) [\(\Omega\)/km] & \(R_{\rm cond}\) [\(\Omega\)/km] & \(L\) [mH/km] & \(P_{\rm screen}\) [kW/km]\\\midrule
+MeshFactor & DoFs & \(R_{AC}\) [\(\Omega\)/km] & \(R_{\rm cond}\) [\(\Omega\)/km] & \(L\) [mH/km] & \(P_s\) [kW/km]\\\midrule
 2 & \MDofscoarse & \Raccoarse & \Rccoarse & \Lcoarse & \Pscoarse\\
 1 & \MDofsbase & \Racbase & \Rcbase & \Lbase & \Psbase\\
 0.5 & \MDofsfine & \Racfine & \Rcfine & \Lfine & \Psfine\\\midrule
@@ -159,7 +237,12 @@ adequate for \(R\) and \(L\) at the 0.3\,\% level.
 \assignmentquestion{\QuestionThreeSix}
 \answer{\AnsThreeSix}
 \begin{center}\includegraphics[width=0.55\linewidth,trim=150 0 150 0,clip]{m_b.png}\end{center}
-A single conductor would give \(\mu_0\hat I/(2\pi r_c)=\)\,\Bsingle\ mT; the neighbours raise it to \Bmax\ mT.
+\Bmax\ mT is the largest element value of \(|\hat{\mathbf b}|=|\nabla\times\mathbf a|\) in the box (peak). A single
+isolated conductor would give at its surface
+\[
+B=\frac{\mu_0\hat I}{2\pi r_c}=\frac{4\pi\cdot10^{-7}\cdot494.97}{2\pi\cdot0.0074}\ {\rm T}=\Bsingle\ {\rm mT};
+\]
+the field of the two neighbours adds on the side facing them and raises it to \Bmax\ mT.
 
 \codeguide{\mfile: \texttt{Mag\_Fields} (course quantity \texttt{bm}).}{\textbf{Run}.}{\texttt{res/b\_norm.pos} (T, peak).}
 
@@ -169,16 +252,29 @@ A single conductor would give \(\mu_0\hat I/(2\pi r_c)=\)\,\Bsingle\ mT; the nei
 \begin{center}\includegraphics[width=0.42\linewidth,trim=150 0 150 0,clip]{m_j.png}\hfill
 \includegraphics[width=0.42\linewidth,trim=150 0 150 0,clip]{m_j_single.png}\\
 {\small Both ends bonded (left), single point (right), \(|\hat{\mathbf J}|\) [A/m\textsuperscript2].}\end{center}
-The mean is \(\hat I/A\); the neighbours carry currents shifted by 120\(^\circ\). With single-point bonding
-the screen eddy currents have opposite signs on the near and far side of each ring.
+The plotted quantity is the total current density \(|\hat{\mathbf j}|=|\sigma(j\omega\mathbf a+\mathbf u_r)|\) (peak).
+The mean in the aluminium is the net current over the area,
+\[
+\bar J=\frac{\hat I}{\pi r_c^2}=\frac{494.97}{\pi\cdot7.4^2}\ {\rm A/mm^2}=\Javg\ {\rm A/mm^2},
+\]
+and \Jmax\ A/mm\textsuperscript2 is the largest element value. The neighbours carry currents shifted by
+120\(^\circ\). In the screen the mean is \(\sqrt2I_s/A_s=\sqrt2\cdot\Isbase/50=\)\,\Jscreen\ A/mm\textsuperscript2.
+With single-point bonding the screen eddy currents have opposite signs on the near and far side of each ring.
 
 \codeguide{\mfile: \texttt{Mag\_Fields} (course quantity \texttt{jm}: total current, including \(\mathbf u_r\)).}{\textbf{Run}.}{\texttt{res/j\_norm.pos}.}
 
 \section*{Q3.8 Joule losses per part}
 \assignmentquestion{\QuestionThreeEight}
 \answer{\AnsThreeEight}
-\(p=|\hat{\mathbf j}|^2/(2\sigma)\) with the \emph{total} current density \(-\sigma(j\omega\mathbf a+\mathbf u_r)\),
-integrated per region (W/m = kW/km).
+The time-averaged loss density is \(p=|\hat{\mathbf j}|^2/(2\sigma)\) (assignment eq.~9), with the peak phasor of the
+\emph{total} current density \(\hat{\mathbf j}=-\sigma(j\omega\mathbf a+\mathbf u_r)\). Per region:
+\[
+P=\int_{\Omega}\frac{|\hat{\mathbf j}|^2}{2\sigma}\,dA=\int_{\Omega}\frac{\sigma}{2}\,|j\omega\mathbf a+\mathbf u_r|^2\,dA
+\quad[{\rm W/m=kW/km}].
+\]
+Total = conductors + screens. Per phase, \(P_c/3=\)\,\PcPhase\ kW/km; the phase asymmetry is
+\(\max(P_{c,A},P_{c,B},P_{c,C})/\min(P_{c,A},P_{c,B},P_{c,C})-1\). The IEC column is \(P_c=3I^2R\), \(P_s=\lambda_1'P_c\)
+(Q3.3) and \(P_c+P_s=P_c(1+\lambda_1')\).
 \begin{center}\small
 \begin{tabular}{@{}lrrr@{}}\toprule
 {[kW/km]} & Both ends & Single point & IEC 60287\\\midrule
@@ -211,8 +307,20 @@ Terminal check \(\Re(-U_A/I_A)\) & \Zrbase & --\\\bottomrule
 \begin{center}\def\figw{0.8\linewidth}\def\figh{3.6cm}\input{figures/style.tex}\input{figures/rac_bar.tex}
 \figcap{\(R_{AC}\) built up from the DC resistance, the skin + proximity increase and the screen losses
 (axis starts at 0.15 \(\Omega\)/km).}\end{center}
-\(R_{DC}=0.164\) is matched by the choice of \(\sigma_{\rm Al}\) (Section 1). At the operating temperature
-the resistance is \(\approx\)25\,\% higher (Section 4).
+\textbf{How the table is computed.} All resistances are losses per unit of \(3I^2\), \(I=350\) A RMS:
+\[
+R_{\rm cond}=\frac{P_c}{3I^2},\qquad R_{AC}=\frac{P_c+P_s}{3I^2},
+\qquad{\rm e.g.}\ R_{AC}=\frac{\Ptbase\cdot10^3}{3\cdot350^2}\ \Omega/{\rm km}=\Racbase\ \Omega/{\rm km}.
+\]
+\(R_{DC}\) is the same quantity at 0.01 Hz, where no eddy or circulating currents are induced. The split in the
+answer: skin + proximity \(=R_{\rm cond}/R_{DC}-1=\)\,\SkinFE\,\%, screen part \(=(R_{AC}-R_{\rm cond})/R_{DC}
+=(\Racbase-\Rcbase)/\Racfdc=\)\,\ScreenFE\,\%. IEC: \(R=R'(1+y_s+y_p)\) (Q3.2) and \(R_{AC}=R(1+\lambda_1')
+=\IecRcond\cdot(1+0.0552)=\)\,\IecRac\ \(\Omega\)/km. The terminal check is the series impedance per unit
+length of phase A from its global quantities, \(Z=-U_A/I_A\) (\(U_A\): voltage per unit length, \(I_A\): net current),
+whose real part is compared with \(R_{AC}\).
+\(R_{DC}=0.164\) is matched by the choice of \(\sigma_{\rm Al}=1/(R_{DC}\pi r_c^2)\) (Section 1). All values here are at
+20\,\(^\circ\)C; with \(\sigma(T)=\sigma_{20}/(1+\alpha(T-20))\) (Section 1) a conductor at 90\,\(^\circ\)C is
+\(1+0.0039\cdot70=1.27\) times more resistive, so the operating \(R_{AC}\) will be higher.
 
 \codeguide{\mfile: \texttt{R\_ohm\_km}, \texttt{Zterm\_ohm\_km}.}{Gmsh: \textbf{Run}, then \textbf{Cable > Frequency} = 0.01, \textbf{Run}. \runall: cases \texttt{base}, \texttt{f0.01}.}
 {\texttt{R\_conductors\_ohm\_km.dat}, \texttt{R\_ac\_ohm\_km.dat}, \texttt{Z\_terminal\_ohm\_km.dat}.}
@@ -221,9 +329,9 @@ the resistance is \(\approx\)25\,\% higher (Section 4).
 \assignmentquestion{\QuestionThreeTen}
 \answer{\AnsThreeTen}
 \textbf{Derivation.} In a balanced, symmetric system every phase sees \(U_k=Z\,I_k\) with the same
-\(Z=R+j\omega L\), so the time-averaged stored energy is \(W=\tfrac34L\hat I^2=\tfrac14\int\nu|\hat{\mathbf b}|^2dA\).
-Check: the terminal value
-\(\Im(-U_A/I_A)/\omega=\)\,\Lterm\ mH/km is within \dLterm\,\% of it.
+\(Z=R+j\omega L\), so the time-averaged stored energy is \(W=\tfrac34L\hat I^2=\tfrac14\int\nu|\hat{\mathbf b}|^2dA\),
+with \(\hat I=\sqrt2\cdot350\) A, integrated over the whole box. Check: the terminal value \(\Im(-U_A/I_A)/\omega=\)\,\Lterm\ mH/km is within
+\(|\Lterm/\Lbase-1|=\)\,\dLterm\,\% of it.
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}\toprule
 Frequency [Hz] & 0.01 & 5 & 50 & 500\\\midrule
@@ -234,10 +342,18 @@ Frequency [Hz] & 0.01 & 5 & 50 & 500\\\midrule
 \begin{center}\def\figw{0.75\linewidth}\def\figh{5cm}\input{figures/style.tex}\input{figures/l_freq.tex}
 \figcap{Inductance from DC to 500 Hz: it falls as the induced screen and eddy currents grow; at 50 Hz the
 touching FE value lies inside the NKT band.}\end{center}
-Relative to DC the inductance changes by \dLfreq\,\% at 50 Hz and \dLfreqhund\,\% at 500 Hz, even with
-constant \(\mu\). The two-digit NKT \(X=0.12\) \(\Omega\)/km means 0.366--0.398 mH/km. Analytical
-\(2\cdot10^{-7}\ln(s/(r_ce^{-1/4}))=\)\,\AnaLgap\ mH/km without screen currents, vs FE single point
-\Lsingle\ (\dLana\,\%).
+Relative to DC the inductance changes by \(\Lbase/\Lfdc-1=\)\,\dLfreq\,\% at 50 Hz and
+\(\Lfhund/\Lfdc-1=\)\,\dLfreqhund\,\% at 500 Hz, even with constant \(\mu\).
+
+\textbf{NKT reference.} \(L=X/\omega=0.12/(2\pi\cdot50)\) H/km \(=\)\,\NktL\ mH/km; the comparison is
+\(\Ltouching/\NktL-1=\)\,\dLnkt\,\%. NKT gives \(X\) with two digits, so \(0.115\le X<0.125\) \(\Omega\)/km, i.e.\
+0.366--0.398 mH/km.
+
+\textbf{Analytical reference.} Trefoil with centre spacing \(s\), conductor radius \(r_c\), no screen currents:
+\[
+L=2\cdot10^{-7}\ln\frac{s}{r_ce^{-1/4}}=2\cdot10^{-7}\ln\frac{43.5}{7.4\cdot0.7788}\ {\rm H/m}=\AnaLgap\ {\rm mH/km}.
+\]
+The single-point FE run (no circulating screen current) gives \Lsingle\ mH/km: \(\Lsingle/\AnaLgap-1=\)\,\dLana\,\%.
 
 \codeguide{\mfile: \texttt{L\_mH\_km}, \texttt{Zterm\_ohm\_km}.}{Gmsh: \textbf{Cable > Frequency} = 0.01, 5, 500; \textbf{Geometry > Jacket gap} = 0; \textbf{Run}.
 \runall: cases \texttt{f0.01}, \texttt{f5}, \texttt{f500}, \texttt{touching}.}
@@ -248,10 +364,14 @@ constant \(\mu\). The two-digit NKT \(X=0.12\) \(\Omega\)/km means 0.366--0.398 
 \answer{\AnsThreeEleven}
 \begin{center}\def\figw{0.6\linewidth}\def\figh{4.6cm}
 \input{figures/style.tex}\input{figures/bonding.tex}\end{center}
-Cross-bonding three equal minor sections achieves the same over long routes. The standing voltage
-(RMS per phase at 350 A) agrees with IEC, \(XI=\)\,\IecUs\ V/km. Because the conductor carries
-\CondShare\,\% of the losses, the gain is modest; NKT indeed rates the trefoil at 350 A for both
-bondings. Thermal effect: Section 5.
+Cross-bonding three equal minor sections achieves the same over long routes.
+
+\textbf{How the numbers are computed.} The loss change is \((P_c+P_s)_{\rm single}/(P_c+P_s)_{\rm both}-1=\Ptsingle/\Ptbase-1=\)\,\dPtSingle\,\%,
+and \(R_{AC}=(P_c+P_s)/(3I^2)\) as in Q3.9. The standing voltage is the global voltage per unit length of the
+open screens, \(|\hat U_s|/\sqrt2\) (RMS), largest of the three: \Usingle\ V/km. IEC reference:
+\(U_s=XI=\IecX\cdot350=\)\,\IecUs\ V/km (\(X\) from Q3.3). The conductor share of the
+losses is \(P_c/(P_c+P_s)=\Pcbase/\Ptbase=\)\,\CondShare\,\%, so removing the screen
+loss can only gain a few per cent; NKT indeed rates the trefoil at 350 A for both bondings. Thermal effect: Section 5.
 
 \codeguide{\mfile: \texttt{Flag\_Bonding}.}{Gmsh: \textbf{Magnetic > Screen bonding} = Single point, \textbf{Run}. \runall: case \texttt{single}.}{\texttt{losses\_screens.dat}, \texttt{voltages\_V\_m.dat}.}
 
