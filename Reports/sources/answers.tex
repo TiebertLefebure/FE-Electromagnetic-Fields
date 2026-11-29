@@ -179,10 +179,10 @@ ground/air interface, and this warming spreads over a few metres. With a Dirichl
 the surface, the hot spot drops by \dTcIso\ K to \Tcnliso\,\(^\circ\)C: the isothermal surface is slightly
 non-conservative, because it removes the small thermal resistance \(1/h\) of the surface.}
 \newcommand{\AnsFourSix}{%
-The IEC 60287 calculation gives \IecTheta\,\(^\circ\)C at 350 A and an ampacity of \IecAmp\ A, which
-confirms the NKT rating with our material data. Our FE model gives \Tcnl\,\(^\circ\)C (\Tcnliso\,\(^\circ\)C with an
-isothermal surface) and an ampacity of \Amptrefoil\ A (the current at which the coupled model reaches
-90\,\(^\circ\)C, found by a secant search on \(I^2\)), so it predicts the admissible conductor temperature within a
+At the rated 350 A (NKT datasheet), the IEC 60287 calculation gives \IecTheta\,\(^\circ\)C; the current that
+gives exactly 90\,\(^\circ\)C, the ampacity, is \IecAmp\ A. This confirms the NKT rating with our material data.
+Our FE model gives \Tcnl\,\(^\circ\)C at 350 A (\Tcnliso\,\(^\circ\)C with an isothermal surface) and an ampacity
+of \Amptrefoil\ A (found by a secant search on \(I^2\)), so it predicts the admissible conductor temperature within a
 few kelvin. The differences come from the convective ground surface (IEC assumes an isothermal one), the empirical
 IEC formula for the soil resistance of a trefoil against our full 2D conduction with mutual heating, the eddy losses
 included in our screens, and the 0.5 mm gap.}

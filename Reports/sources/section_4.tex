@@ -195,12 +195,14 @@ Quantity & Formula & Value\\\midrule
 \(T_3\) outer filler + sheath [KTH] & \(\frac{\rho}{2\pi}\ln(21.5/17.85)\) & \IecTthree\ K\,m/W\\
 \(T_4\) soil, touching trefoil [Karlstrand] & \(\frac{1.5}{\pi}\rho_T[\ln(2u)-0.630]\), \(u=2L/D_e=\IecU\) & \IecTfour\ K\,m/W\\
 \(R_{AC}(\theta_c)\) & \(R_{20}(1+\alpha(\theta_c-20))(1+y_s+y_p)\) & \IecRcondHot\ \(\Omega\)/km\\
-\(\lambda_1\) (screen at \IecThetaS\,\(^\circ\)C) & \(\frac{R_s/R}{1+(R_s/X)^2}\) & \IecLamHot\,\%\\\bottomrule
+\(\lambda_1\) (screen at \IecThetaS\,\(^\circ\)C) & \(\frac{R_s/R_{AC}}{1+(R_s/X)^2}\) & \IecLamHot\,\%\\\bottomrule
 \end{tabular}
 \end{center}
 \textbf{How the table is computed} (code as in [KTH], [UNCC], [Karlstrand]). Radii: conductor \(r_c=7.4\),
 Cu ring \(r_{si}=17.4\) and \(r_{so}=\sqrt{r_{si}^2+A_s/\pi}=17.85\) (\(A_s=50\) mm\(^2\)), jacket \(D_e/2=21.5\) mm;
-\(s=D_e+0.5\) mm \(=43.5\) mm, \(d_c=14.8\) mm, \(d=r_{si}+r_{so}=35.25\) mm, \(L=1\) m, \(\rho/(2\pi)=0.557\), \(\rho_T=1.2\) K\,m/W; all \(T_i\) in K\,m/W:
+\(s=D_e+0.5\) mm \(=43.5\) mm, \(d_c=14.8\) mm, \(d=r_{si}+r_{so}=35.25\) mm, \(L=1\) m, \(\rho/(2\pi)=0.557\) K\,m/W with \(\rho=3.5\) K\,m/W the thermal resistivity of the
+polymer layers (XLPE, semicons, fillers, PE sheath; the Al and Cu layers add no thermal resistance), soil
+\(\rho_T=1.2\) K\,m/W; all \(T_i\) in K\,m/W:
 \[
  T_1=0.557\ln\tfrac{17.4}{7.4}=\IecTone,\ \ 
  T_3=0.557\ln\tfrac{21.5}{17.85}=\IecTthree,\ \ 
@@ -208,22 +210,25 @@ Cu ring \(r_{si}=17.4\) and \(r_{so}=\sqrt{r_{si}^2+A_s/\pi}=17.85\) (\(A_s=50\)
 \]
 at \(\theta_c=\IecTheta\), \(\theta_s=\IecThetaS\,^\circ\)C (\(R\), \(R_s\) in \(\Omega\)/m inside the formulas, shown in \(\Omega\)/km):
 \[
- R=R_{20}\big(1+\alpha_{\rm Al}(\theta_c-20)\big)=0.2083,\quad
- x_s^4=\Big(\frac{8\pi f}{R}10^{-7}\Big)^2=0.364,\quad
- y_s=\frac{x_s^4}{192+0.8x_s^4}=0.0019,
+ R=R_{20}\big(1+\alpha_{\rm Al}(\theta_c-20)\big)=0.164\big(1+0.0039(\IecTheta-20)\big)=0.2083,\quad
+ x_s^4=\Big(\frac{8\pi f}{R}10^{-7}\Big)^2=0.364,
 \]
 \[
- y_p=y_s\Big(\frac{d_c}{s}\Big)^2\Big[0.312\Big(\frac{d_c}{s}\Big)^2+\frac{1.18}{y_s+0.27}\Big]=0.0010,\quad
- R_{AC}=R(1+y_s+y_p)=\IecRcondHot,
+ y_s=\frac{x_s^4}{192+0.8x_s^4}=0.0019,\quad
+ y_p=y_s\Big(\frac{d_c}{s}\Big)^2\Big[0.312\Big(\frac{d_c}{s}\Big)^2+\frac{1.18}{y_s+0.27}\Big]=0.0010,
 \]
 \[
+ R_{AC}=R(1+y_s+y_p)=\IecRcondHot,\ \ 
  R_s=\frac{1+\alpha_{\rm Cu}(\theta_s-20)}{\sigma_{\rm Cu}A_s}=0.4207,\ \ 
- X=2\omega10^{-7}\ln\frac{2s}{d}=\IecX,\ \ 
- \lambda_1=\frac{0.4207/0.2089}{1+(0.4207/0.0568)^2}=\IecLamHot\,\%.
+ X=2\omega10^{-7}\ln\frac{2s}{d}=\IecX,
+\]
+\[
+ \lambda_1=\frac{R_s/R_{AC}}{1+(R_s/X)^2}=\frac{0.4207/0.2089}{1+(0.4207/0.0568)^2}=\IecLamHot\,\%.
 \]
 \begin{center}\input{figures/iec_ladder.tex}
 \figcap{IEC 60287 thermal circuit of one cable: the conductor and screen losses flow through
-the insulation, sheath and soil resistances to the ambient.}\end{center}
+the insulation, sheath and soil resistances to the ambient. Nodes: \(\theta_c\) conductor, \(\theta_s\) screen,
+\(\theta_e\) outer surface of the cable (sheath/soil).}\end{center}
 Both \(\theta_c\) at 350 A and the current for 90\,\(^\circ\)C follow by iteration.
 \begin{center}\small
 \begin{tabular}{@{}lrr@{}}\toprule
@@ -234,17 +239,21 @@ FE, isothermal surface & \Tcnliso & --\\
 FE, convection \(h=10\) & \Tcnl & \Amptrefoil\\\bottomrule
 \end{tabular}
 \end{center}
-\textbf{How the table is computed.} IEC: start at \(\theta_c=\theta_s=90\,^\circ\)C, then 100 passes of
-\[
- \theta_s=\theta_c-W_cT_1,\qquad
- \theta_c=\theta_{\rm amb}+W_c\big[T_1+(1+\lambda_1)(T_3+T_4)\big],\qquad W_c=I^2R_{AC}(\theta_c),
-\]
+\textbf{How the table is computed.} IEC: start at \(\theta_c=90\,^\circ\)C, then 100 passes of three steps, each
+with \(\theta_c\) from the previous pass:
 \begin{gather*}
- W_c=350^2\cdot0.2089\cdot10^{-3}=25.6\ \text{W/m},\qquad
- \theta_s=\IecTheta-25.6\cdot0.476=\IecThetaS\,^\circ\text{C},\\
- \theta_c=15+25.6\,[0.476+1.036\,(0.104+2.236)]=\IecTheta\,^\circ\text{C};
+ \text{(1)}\ \ W_c=I^2R_{AC}(\theta_c),\qquad
+ \text{(2)}\ \ \theta_s=\theta_c-W_cT_1\ \Rightarrow\ R_s(\theta_s),\ \lambda_1,\\
+ \text{(3)}\ \ \theta_c^{\rm new}=\theta_{\rm amb}+W_c\big[T_1+(1+\lambda_1)(T_3+T_4)\big].
 \end{gather*}
-ampacity: same passes with \(\theta_c=90\,^\circ\)C fixed, iterated on \(I\):
+Step (2) comes before (3) because \(\lambda_1\) depends on the screen temperature. In the last pass the
+\(\theta_c\) going in equals the one coming out:
+\begin{gather*}
+ \text{(1)}\ \ W_c=350^2\cdot0.2089\cdot10^{-3}=25.6\ \text{W/m},\qquad
+ \text{(2)}\ \ \theta_s=\IecTheta-25.6\cdot0.476=\IecThetaS\,^\circ\text{C},\ \ \lambda_1=\IecLamHot\,\%,\\
+ \text{(3)}\ \ \theta_c=15+25.6\,[0.476+1.036\,(0.104+2.236)]=\IecTheta\,^\circ\text{C};
+\end{gather*}
+ampacity: steps (1) and (2) with \(\theta_c=90\,^\circ\)C fixed, and step (3) solved for \(I\), iterated on \(I\):
 \[
  I=\sqrt{\frac{90-15}{R_{AC}(90)\,[T_1+(1+\lambda_1)(T_3+T_4)]}}=\sqrt{\frac{75}{0.2094\cdot10^{-3}\cdot2.900}}=\IecAmp\ \text{A}.
 \]
@@ -332,7 +341,7 @@ e.g.\ \(R_{AC}=\Ptlin/(3\cdot350^2)=\Raclin\) \(\Omega\)/km and \(100(\Ptnl/\Ptl
 the screen loss falls, \(L\) barely moves; the hot spot rises by \dTcNL\ K.}\end{center}
 With imposed current the conductor loss grows almost in proportion to the resistivity, and so do
 \(R_{AC}\) and every temperature rise. The screen loss falls because, with \(R_s\gg X\),
-\(\lambda_1\approx X^2/(R_sR)\) (at 20\,\(^\circ\)C, \((R_s/X)^2=(\IecRs/\IecX)^2\approx37\)). \(\mathbf B\) and \(L\) change only through the small screen reaction and the
+\(\lambda_1\approx X^2/(R_sR_{AC})\) (at 20\,\(^\circ\)C, \((R_s/X)^2=(\IecRs/\IecX)^2\approx37\)). \(\mathbf B\) and \(L\) change only through the small screen reaction and the
 current distribution, which becomes slightly more uniform as \(\delta\propto1/\sqrt\sigma\) grows.
 \begin{center}
 \includegraphics[width=0.23\linewidth,trim=150 0 150 0,clip]{m_b.png}\hfill
