@@ -389,8 +389,14 @@ line in \(I^2\) through these two points, exact only at them:
 \[
  T_{\max}^{\sigma(T)}(I)\approx\Tcnl+(I^2-350^2)\,\frac{90-\Tcnl}{\Amptrefoil^2-350^2}.
 \]
-Evaluating \(\sigma\) at 90\,\(^\circ\)C is conservative for the conductor but not for the
-screen losses (Q4.8).
+\textbf{\(\sigma\) at 90\,\(^\circ\)C.} The two metals react in opposite ways. The conductor current is imposed, so
+\(P_c=I^2R_c\); at the rating point no part of the conductor is hotter than 90\,\(^\circ\)C, so \(R_c(90\,^\circ\)C) is
+the highest possible value and \(P_c\) is overestimated (safe). The screen current is induced, and with
+\(\lambda_1\approx X^2/(R_sR_{AC})\) from Q4.8 the screen loss is \(P_s=\lambda_1P_c\approx I^2X^2/R_s\): it falls as \(R_s\)
+rises. The screen sits outside the insulation and is cooler than the conductor, so \(R_s(90\,^\circ\)C) is too high and
+\(P_s\) is underestimated (unsafe). The conductor term dominates: from the linear to the \(\sigma(T)\) run at 350 A
+(Q4.8), \(P_c\) rose by \(\Pcnl-\Pclin=17.03\) kW/km while \(P_s\) fell by only \(\Pslin-\Psnl=0.65\) kW/km, so with
+\(\sigma\) at 90\,\(^\circ\)C the total loss, and with it the hot spot, is still overestimated.
 
 \begin{center}\def\figw{0.75\linewidth}\def\figh{5.2cm}\input{figures/style.tex}\input{figures/rating_curve.tex}
 \figcap{Hot spot \(T_{\max}(I)\) versus phase current for both models; dots: the two FE points of the \(\sigma(T)\) fit;
