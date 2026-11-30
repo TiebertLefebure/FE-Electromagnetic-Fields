@@ -1,0 +1,150 @@
+% One-page crib sheet for the Q&A on the code of Sections 4 and 5 (slides 10-14).
+% Build: pdflatex code_cheatsheet.tex. Line numbers refer to FE_Code_Slides_Group14/Code_Group14.
+% Values of the extra runs (400 A, rho_soil 1.5, depth 1.5 m) were run on 30 Nov 2026 with the
+% hand-in code; all other values are the slide values.
+\documentclass[9pt]{extarticle}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath,microtype,amsmath,enumitem,xcolor,multicol,booktabs,tabularx}
+\usepackage[a4paper,landscape,margin=7mm]{geometry}
+\definecolor{accent}{HTML}{254C58}
+\setlength{\parindent}{0pt}\setlength{\parskip}{1.5pt}
+\setlength{\columnsep}{5mm}\setlength{\columnseprule}{0.2pt}
+\setlist{nosep,leftmargin=3mm,itemsep=0.5pt}
+\newcommand{\hd}[1]{\par\smallskip{\color{accent}\bfseries\large #1}\par\vspace{1pt}\hrule\vspace{2pt}}
+\newcommand{\sub}[1]{\par\smallskip{\color{accent}\bfseries #1}\par}
+\newcommand{\f}[1]{\texttt{#1}}
+\newcommand{\Lr}[1]{\textcolor{accent}{\textbf{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\pagestyle{empty}
+\raggedcolumns
+\begin{document}
+\begin{multicols}{3}
+{\Large\bfseries\color{accent}Code crib sheet -- Sections 4 \& 5 (slides 10--14)}\par
+\smallskip
+{\raggedright
+\f{3/cable.pro} (magnetic) $\leftarrow$ included by \f{4/cable.pro} (\f{Flag\_Coupled = 1}; heat eq., coupling)
+$\leftarrow$ included by \f{5/cable.pro} (only resolution \f{Ampacity}).\\
+One mesh (\f{1/cable.geo}): EM box $\subset$ 40\,m$\times$20\,m soil.\\
+\f{3/cable.pro} \Lr{55--56}: $\sigma=\sigma_{20}/(1+\alpha(T_{\text{metal}}-20))$.\par}
+
+\hd{Section 4: \f{4-Magnetothermal-analysis/cable.pro}}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\Lr{9--18} & ONELAB switches: \f{Flag\_NL} (0 lin / 1 $\sigma(T)$), \f{Flag\_SurfaceBC} (0 conv / 1 iso), \f{NL\_tol} $10^{-6}$, \f{NL\_maxit} 30\\
+\Lr{21--25} & Groups: \f{Domain\_The} = \f{Domain\_Mag} + \f{SoilFar} (98); surface 130, bottom 132\\
+\Lr{31--35} & \textbf{Coupling:} \f{Tmetal[] = ScalarField[XYZ[]]\{1\}} reads stored $T$ (course \f{sigma[]} has no args)\\
+\Lr{38} & \f{LossScale[] = \$Iscale\^{}2} (=1 here; Section 5)\\
+\Lr{40--43} & $\kappa$: Al 237, Cu 402, polymers $1/3.5$, soil $1/1.2$ W/(m\,K)\\
+\Lr{46--55} & $T=15$ bottom (+surface if iso); \f{Type Init} 20 = start value only $\Rightarrow$ pass 1 = linear model\\
+\Lr{60--66} & \f{Hgrad\_T}: 1st-order nodal\\
+\Lr{73--93} & Weak form: $\kappa\nabla T\!\cdot\!\nabla T' - p\,T' + h(T-T_{amb})T'$;
+ $p$ = \f{<a>[0.5*sigma*SquNorm[Dt[\{a\}]+\{ur\}]]}: complex $\to$ real, \emph{total} $j$ (incl.\ $u_r$)\\
+\Lr{100--116} & \f{CoupledSolve}: \f{Store\_T} $\to$ mag.\ solve $\sigma(T_k)$ $\to$ thermal $\to$ $\|\Delta T\|/\|T\|$
+ (\f{GetNormIncrement}); \f{Flag\_NL=0} stops after 1 pass; rate 0.22\\
+\Lr{124--152} & IEC 60287: $T_1$ 0.476, $T_3$ 0.104, $T_4$ 2.236 (trefoil, $u=2L/D_e$); macro \f{IecAt} = $R_{AC}$, $\lambda_1$ at $\theta$;
+ fixed point $\to\theta$ 89.2\,°C, ampacity 351 A\\
+\Lr{154--166} & Side checks: fillers +2.1 K, $h_{rad}$ 5.15, $W_d$ 0.09 W/m (0.35\,\%), Q2.8\\
+\Lr{169--230} & Resolution \f{MagnetoThermal} $\to$ \f{references.txt}\\
+\Lr{255--259} & \f{Store\_T}: \f{Print[T, OnElementsOf Metals, StoreInField 1]}\\
+\Lr{260--281} & Maxima in registers \#4 (all), \#5 (surface), \#6--8 (A, B, C); surface profile\\
+\end{tabularx}
+
+\sub{Weak form in one line}
+$\displaystyle\int\kappa\nabla T\cdot\nabla T' - \int_{\text{metals}}\!\tfrac12\sigma(T)|j\omega\hat a+\hat u_r|^2T'
+ + \int_{\Gamma_s}h(T-15)T' = 0$
+
+\columnbreak
+\hd{Section 5: \f{5-Cable-arrangement/cable.pro}}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\Lr{13--19} & NKT row from \f{Formation}, \f{JacketGap} ($<35$ = touching), \f{Flag\_Bonding}\\
+\Lr{31--36} & Coupled solve at 350 A: table values, maps\\
+\Lr{40--49} & Secant on $\xi=(I/350)^2$: $\xi_1=75/(T_0-15)$, then
+ $\xi_2=\xi_1+(90-T_1)\frac{\xi_1-\xi_0}{T_1-T_0}$ until $|T-90|<0.01$ K (max 10). Each step = full $\sigma(T)$ solve\\
+\Lr{51--55} & \f{Amp}, \f{AmpNKT}, \f{dNkt}, \f{TcAmp}, \f{AmpSteps}\\
+\end{tabularx}
+\emph{Why only scale $p$?} Magnetic model always at 350 A; for fixed $\sigma$ it is linear in $I$ $\Rightarrow$ $p\propto I^2$.
+
+\smallskip
+Case = (\f{Formation}, \f{JacketGap}); $T$ = hot spot at 350 A.\\[1pt]
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}cccc@{}}\toprule
+Case & bonding & $T$ [°C] & FE [A] & NKT [A]\\\midrule
+trefoil (0, 0.5) & both & 92.7 & 345 & 350\\
+ & single & 90.0 & 350 & 350\\
+flat (1, 0.5) & both & 94.1 & 343 & 350\\
+ & single & 89.5 & 351 & 350\\
+flat +70 (1, 70) & both & 88.7 & 352 & 365\\
+ & single & 78.4 & 374 & 380\\\bottomrule
+\end{tabular*}
+
+\hd{Run it}
+\textbf{GUI:} File $>$ Open \f{cable.pro} of folder 4 or 5 $\to$ set panel $\to$ \textbf{Run}. Output: max conductor $T$, max surface $T$, losses. Set \textbf{Output $>$ Directory} or \f{res/} is overwritten.
+
+\textbf{Terminal} (in \f{Code\_Group14}):\\[1pt]
+{\scriptsize\ttfamily\raggedright
+export PATH="\$PWD/../../../ONELAB Software/\\
+\quad Gmsh.app/Contents/MacOS:\$PATH"\\
+cd 1-Cable-selection-and-model-setup\\
+mkdir -p meshes results\\
+gmsh cable.geo -2 -nt 1 [geo] -o meshes/m.msh\\
+cd ../4-Magnetothermal-analysis\\
+getdp cable.pro -msh ../1-Cable-selection-and-model-setup/\\
+\quad meshes/m.msh -solve MagnetoThermal\\
+\quad -setstring ResultDir results/x [geo] [other]\\
+cat results/x/references.txt\par}\vspace{1pt}
+\f{[geo]} = mesh options (e.g.\ \f{-setnumber BurialDepth 1.5}), repeated for getdp. Folder 5: \f{-solve Ampacity}.\\
+Times: mesh 4 s $\cdot$ linear 14 s $\cdot$ $\sigma(T)$ 50 s $\cdot$ Ampacity $\approx$2 min.
+
+\sub{\f{references.txt} keys}
+\f{TcA/TcB/TcC} hot spot/phase $\cdot$ \f{dTcNkt} hot spot$-90$ $\cdot$ \f{dTsurf} surface$-15$ $\cdot$ \f{Nit} iterations $\cdot$ \f{ConvRate} $\cdot$
+\f{QsFrac} \% heat via surface $\cdot$ \f{IecTheta}, \f{IecAmp}, \f{IecTfour} $\cdot$ \f{AmpLin} (lin.\ only) $\cdot$ Sec.\,5: \f{Amp}, \f{dNkt}, \f{AmpSteps}
+
+\columnbreak
+\hd{Change a parameter}
+\begin{tabularx}{\linewidth}{@{}Y l c@{}}\toprule
+Panel $>$ label & \f{-setnumber} & mesh?\\\midrule
+Cable $>$ Phase RMS current & \f{I\_RMS} & no\\
+Cable $>$ Frequency & \f{Freq} & no\\
+Thermal $>$ Conductivity model & \f{Flag\_NL} & no\\
+Thermal $>$ Ground surface cond. & \f{Flag\_SurfaceBC} & no\\
+Thermal $>$ Ambient temperature & \f{T\_amb} & no\\
+Thermal $>$ Soil thermal cond. & \f{kSoil} & no\\
+Thermal $>$ Surface heat transfer & \f{hConv} & no\\
+Thermal $>$ Tolerance / max it. & \f{NL\_tol}, \f{NL\_maxit} & no\\
+Magnetic $>$ Screen bonding & \f{Flag\_Bonding} & no\\
+Materials $>$ Al temp.\ coefficient & \f{alphaAl} & no\\
+Thermal $>$ Burial depth & \f{BurialDepth} & \textbf{yes}\\
+Geometry $>$ Formation, Jacket gap & \f{Formation}, \f{JacketGap} & \textbf{yes}\\
+Mesh $>$ Mesh factor & \f{MeshFactor} & \textbf{yes}\\
+Thermal $>$ domain width, depth & \f{ThermalHalfWidth}, \f{..Depth} & \textbf{yes}\\\bottomrule
+\end{tabularx}
+
+\sub{Tested results (baseline 92.7\,°C, 10 it.)}
+\begin{tabular}{@{}lll@{}}\toprule
+Change & FE hot spot & IEC\\\midrule
+\f{Flag\_NL 0} & 76.7\,°C, 1 pass, \f{AmpLin} 386 A & --\\
+\f{I\_RMS 400} & 126.2\,°C, 12 it. & 120.8\\
+\f{kSoil 0.6667} ($\rho$=1.5) & 113.1\,°C, 11 it. & 109.1\\
+\f{BurialDepth 1.5} (remesh) & 100.2\,°C, 11 it. & 97.2\\
+iso surface & 91.2\,°C & 89.2\\
+\f{hConv} 5 / 20 & 94.2 / 92.0\,°C & --\\
+MeshFactor 2 / 0.5 & $-1.0$ / $+0.3$ K & --\\\bottomrule
+\end{tabular}
+
+\sub{Predict before it finishes}
+\begin{itemize}
+\item Soil $\approx$ 80\,\% of thermal resistance ($T_4$ 2.24 of $\approx$2.8 K\,m/W): $\Delta T\propto\rho_{soil}$ roughly
+\item $\Delta T\propto I^2$, plus $\approx$25\,\% more losses from $\sigma(T)$
+\item $T_{amb}$ +10 K $\Rightarrow$ everything $\approx$+10 K (slightly more via $\sigma$)
+\item Single-point: screen loss $\to\approx$0, $T$ drops; standing voltage 19.5 V/km
+\end{itemize}
+
+\sub{Traps}
+\begin{itemize}
+\item \textbf{Geometry option = new mesh}, and pass it to \emph{both} gmsh and getdp; otherwise FE uses old geometry, IEC the new value, no error
+\item \f{kSoil} is a \emph{conductivity}: $\rho=1.5\Rightarrow 1/1.5=0.6667$
+\item \f{JacketGap 0} only for trefoil
+\item Iso surface prints \f{QsFrac} = 0 (integral of $h(T-T_{amb})$): ignore
+\item Section 5: \f{I\_RMS} only changes the starting current, not the ampacity
+\item No \f{ResultDir} $\Rightarrow$ \f{res/} overwritten
+\end{itemize}
+\end{multicols}
+\end{document}
