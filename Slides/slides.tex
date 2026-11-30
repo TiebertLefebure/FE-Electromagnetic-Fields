@@ -388,13 +388,12 @@ currents in the rings. Screen current \Isbase\ A against IEC \IecIs.
 \end{columns}
 \note{\textbf{[0:50 \,|\, clock 8:30]}\quad\emph{Speaker 3 takes over.}\par\medskip
 \cue{equation, first bullet} Now we add temperature. The heat source is the Joule loss of the magnetic model, averaged over
-one period: a real number, so the heat equation is an ordinary real problem. Up to Q4.6 the conductivity stays at its
-20-degree value, so one magnetic solve and one thermal solve are enough.\par\smallskip
-\cue{figure, second bullet} The cables are cooled through the ground surface, one metre up. We describe that with a heat
-transfer coefficient of 10: about 2 from natural convection, \Hrad\ from radiation, plus some wind.\par\smallskip
-\cue{right bullets} Why so large a domain? For the magnetic field a 0.6 m box was enough: the three phases cancel at a distance.
-Heat does not cancel; all of it must reach the surface.
-Indeed, \QsFracLin\,\% leaves there. The magnetic box is part of this mesh, so no interpolation.}
+one period: a real number, so the heat equation is an ordinary real problem. As the assignment asks, we start with the
+linear case: the conductivity stays at 20 degrees, so one magnetic and one thermal solve.\par\smallskip
+\cue{figure, second bullet} The cables are cooled through the ground surface, one metre up: a heat transfer coefficient of
+10, about 2 from convection, \thn{0}{\Hrad} from radiation, plus some wind.\par\smallskip
+\cue{right bullets} Why so large a domain? The magnetic fields of the three phases cancel at a distance; heat does not, and
+all of it must reach the surface: about \thn{0}{\QsFracLin} percent leaves there. One mesh for both, so no interpolation.}
 \end{frame}
 
 \begin{frame}{Temperatures at 350 A, linear model: the soil sets the limit \q{Q4.3--Q4.5}}
@@ -535,15 +534,15 @@ flat +70 mm, single point & \Psflatsevsp & \Lflatsevsp & \Tcflatsevsp\\\bottomru
 \end{itemize}
 \end{columns}
 \note{\textbf{[1:10 \,|\, clock 12:50]}\par\medskip
-\cue{sketch} For the additional investigation we asked a design question: which arrangement is best? We compared a
+\cue{sketch} For the additional investigation we asked: which arrangement is best? We compared a
 touching trefoil, a touching flat formation, and a flat formation with 70 mm between the cables, each with the
 screens bonded at both ends or at a single point. NKT rates all six, so each can be validated. Every case runs the
-coupled model and the same ampacity search.\par\smallskip
+coupled model and the same ampacity search as the trefoil: the current that brings the hot spot to 90 degrees.\par\smallskip
 \cue{plot, first bullet} All six FE ampacities lie within a few percent of NKT, and the trends match: touching trefoil and
 touching flat are equivalent.\par\smallskip
-\cue{table, second bullet} The interesting case is spacing. Spacing reduces how much the cables heat each other. But with both
-ends bonded, the screen loops get larger, more voltage is induced, and the screen loss grows from \Pstrefoil\ to
-\Psflatsev\ kW/km. That eats most of the gain.\par\smallskip
+\cue{table, second bullet} The interesting case is spacing: it reduces the mutual heating. But with both
+ends bonded, the screen loops get larger, more voltage is induced, and the screen loss grows from about \thn{0}{\Pstrefoil} to
+\thn{0}{\Psflatsev} kilowatts per kilometre, four times more. That eats most of the gain.\par\smallskip
 \cue{last bullet} With single-point bonding there is no circulating current, so the full gain remains:
 \Ampflatsevsp\ A, the best of all six.}
 \end{frame}
