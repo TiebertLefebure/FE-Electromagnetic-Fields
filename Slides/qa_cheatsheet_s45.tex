@@ -88,6 +88,9 @@ one pass. $\sigma(T)$ (Q4.7): $T$ stored as field 1, \texttt{sigma[]} reads it p
 \Q{Why is the thermal domain so much larger?}
 Balanced currents: $\mathbf B$ cancels ($1/r^2$). Heat does not: net line source $\approx$\n{0}{\Ptot} W/m,
 $T\propto\ln r$; its sink, the surface, is 1 m away.
+\Q{Slide 10: sides zero flux, bottom 15\,°C? Outside the EM box?}
+Far from the cables heat flows vertically: $\partial_nT=0$ on the sides. Deep soil sits at the mean ambient: $T=15$\,°C.
+Outside the 0.6 m EM box only $T$ is solved: soil $\sigma=0$, so $p=0$ there.
 \Q{Why one mesh?}
 Losses live on the elements where $T$ is solved: no interpolation, one geometry. Elements grow 15 cm per metre
 outside the EM box, so the soil is cheap.
@@ -167,6 +170,8 @@ flat +70 & both & \Psflatsev & \Lflatsev & \Tcflatsev & \Ampflatsev & 365 & \dNk
 \end{tabular*}}\\[1pt]
 {\footnotesize $P_s$ kW/km, $L$ mH/km, $T_{\max}$ °C at 350 A; FE, NKT in A.}
 
+\Q{Why $\sigma(T)$ here, not the linear model of slides 10--12?}
+Q4.9: linear is not conservative (\AmpLin\ instead of \Amptrefoil\ A for the trefoil), so a rating needs $\sigma(T)$.
 \Q{Why this topic?}
 A practical design question that can be \emph{validated}: NKT rates all six combinations under the same laying conditions.
 \Q{How is the ampacity found?}
