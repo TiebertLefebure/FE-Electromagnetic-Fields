@@ -19,7 +19,9 @@ All results: 350 A RMS, 50 Hz, trefoil with 0.5 mm gap, massive aluminium, scree
 at both ends, default mesh, resolution \texttt{MagnetoThermal} of \tfile
 (which includes the magnetic model \mfile). ``Linear'' means
 \(\sigma\) at 20\,\(^\circ\)C (\texttt{Flag\_NL}~=~0); ``\(\sigma(T)\)'' is the coupled nonlinear
-model (default). Every case is a ONELAB setting in Gmsh or one GetDP command in \readme.
+model (default). The assignment fixes no temperature for the constant \(\sigma\); we take 20\,\(^\circ\)C because it is
+the reference \(T_{\rm ref}\) of the \(\sigma(T)\) law (12) and the temperature of the Section 3 losses that form the
+heat source (\(\sigma\) at 90\,\(^\circ\)C, the IEC choice, is the conservative alternative: Q4.6, Q4.9). Every case is a ONELAB setting in Gmsh or one GetDP command in \readme.
 
 \section*{Q4.1 Equations and heat source}
 \assignmentquestion{\QuestionFourOne}

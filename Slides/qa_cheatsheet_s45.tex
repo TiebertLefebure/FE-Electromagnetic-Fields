@@ -122,6 +122,9 @@ No. $T-15\propto I^2$: $I_{\rm lin}=350\sqrt{75/(\Tclin-15)}=\AmpLin$ A $>$ \Amp
 \Q{Why answer Q4.1--Q4.6 with the linear model?}
 The assignment's ``Linear case'' heading covers Q4.1--Q4.6; $\sigma(T)$ starts at Q4.7. Same code:
 \texttt{Flag\_NL}~=~0 (Conductivity model = Linear), which is exactly pass 1 of the coupling loop.
+\Q{Why 20\,°C and not 90\,°C?}
+No temperature given; 20\,°C $=T_{\rm ref}$ of (12) and of the Section 3 losses (heat source). At 90\,°C $\approx$ IEC
+(\TcLinIecLoss\,°C, conservative), but Q4.8/Q4.9 would then show almost no difference.
 \Q{Slide 12: where does \TcLinIecLoss\,°C come from?}
 Thermal problem linear $\Rightarrow$ rise $\propto$ losses: $15+(\Tclin-15)\cdot\frac{\IecPtHot}{\Ptlin}=\TcLinIecLoss$\,°C.
 IEC losses: $3I^2R_{AC}(\theta_c)(1+\lambda_1)$ at $\theta_c=\IecTheta$\,°C.
