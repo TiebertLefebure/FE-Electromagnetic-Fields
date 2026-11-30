@@ -66,12 +66,11 @@ $\displaystyle\int\kappa\nabla T\cdot\nabla T' - \int_{\text{metals}}\!\tfrac12\
 \hd{Section 5: \f{5-Cable-arrangement/cable.pro}}
 \begin{tabularx}{\linewidth}{@{}l Y@{}}
 \Lr{13--19} & NKT row from \f{Formation}, \f{JacketGap} ($<35$ = touching), \f{Flag\_Bonding}\\
-\Lr{31--36} & Coupled solve at 350 A: table values, maps\\
+\Lr{31--36} & Coupled solve at 350 A: table values, maps; keep default $\sigma(T)$\\
 \Lr{40--49} & Secant on $\xi=(I/350)^2$: $\xi_1=75/(T_0-15)$, then
  $\xi_2=\xi_1+(90-T_1)\frac{\xi_1-\xi_0}{T_1-T_0}$ until $|T-90|<0.01$ K (max 10). Each step = full $\sigma(T)$ solve\\
 \Lr{51--55} & \f{Amp}, \f{AmpNKT}, \f{dNkt}, \f{TcAmp}, \f{AmpSteps}\\
 \end{tabularx}
-\emph{Why only scale $p$?} Magnetic model always at 350 A; for fixed $\sigma$ it is linear in $I$ $\Rightarrow$ $p\propto I^2$.
 
 \smallskip
 Case = (\f{Formation}, \f{JacketGap}); $T$ = hot spot at 350 A.\\[1pt]
@@ -116,6 +115,10 @@ Times: mesh 4 s $\cdot$ linear 14 s $\cdot$ $\sigma(T)$ 50 s $\cdot$ Ampacity $\
 \end{itemize}
 
 
+\sub{Slide 10: domain and BCs in the code}
+\f{1/geo} \Lr{69--78} soil box, \Lr{144--145} groups 130/132; \f{4/pro} \Lr{23} \f{SoilFar}: only $T$, $p=0$;
+\Lr{50} bottom $T_{amb}$; \Lr{86--91} $h(T-T_{amb})$ on 130; sides: no term $=\partial_nT=0$; \Lr{247--248} \f{QsFrac}.
+
 \columnbreak
 \hd{Change a parameter}
 \begin{tabularx}{\linewidth}{@{}Y l c@{}}\toprule
@@ -151,7 +154,7 @@ domain 10 / 40 m & $-0.17$ / $+0.04$ K & -- & --\\
 
 \sub{Traps}
 \begin{itemize}
-\item \textbf{Default is $\sigma(T)$}: for slide 11--12 numbers set Conductivity model = Linear first
+\item \textbf{Default is $\sigma(T)$}: for slide 11--12 numbers set Conductivity model = Linear first; set it back before folder 5 (else 386 A)
 \item \textbf{Geometry option = new mesh}, and pass it to \emph{both} gmsh and getdp; otherwise FE uses old geometry, IEC the new value, no error
 \item \f{kSoil} is a \emph{conductivity}: $\rho=1.5\Rightarrow 1/1.5=0.6667$
 \item \f{JacketGap 0} only for trefoil
