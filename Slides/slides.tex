@@ -422,14 +422,14 @@ Indeed, \QsFracLin\,\% leaves there. The magnetic box is part of this mesh, so n
 \end{itemize}
 \end{columns}
 \note{\textbf{[1:05 \,|\, clock 9:35]}\par\medskip
-\cue{map, first bullet} At the rated 350 A, with the conductivity at 20 degrees, the hottest point is \Tclin\,$^\circ$C, in the two
-lower cables; the top one is a bit cooler because it is closer to the surface. That is \dTcMarginLin\ K below the
-90\,$^\circ$C limit, so on this model the cable looks comfortably safe. We will check that on the next slide.\par\smallskip
+\cue{map, first bullet} At the rated 350 A, with the conductivity at 20 degrees, the hottest point is \thn{0}{\Tclin} degrees, in the two
+lower cables; the top one is a bit cooler because it is closer to the surface. That is \thn{0}{\dTcMarginLin} kelvin below the
+90-degree limit, so on this model the cable looks comfortably safe. We will check that on the next slide.\par\smallskip
 \cue{network, second bullet} More interesting is where those \thn{0}{\ThRise} kelvin go. Follow the heat of one cable outward.
-The conductor loss first crosses the insulation, which costs \thn{0}{\ThDone} K. The screen adds a small loss of its
+The conductor loss first crosses the insulation, which costs about \thn{0}{\ThDone} K. The screen adds a small loss of its
 own, and the outer layers cost another \thn{0}{\ThDthree} K. Everything else, about \thn{0}{\ThDsoil} K, is in the
 soil. So the soil limits the rating, not the insulation.\par\smallskip
-\cue{last two bullets} Two quick checks: the ground above the cables warms by only \dTsurfLin\ K, and a finer mesh or a
+\cue{last two bullets} Two quick checks: the ground above the cables warms by only \thn{0}{\dTsurfLin} K, and a finer mesh or a
 twice larger domain moves the hot spot by less than one kelvin.}
 \end{frame}
 
@@ -457,15 +457,15 @@ FE linear, convection $h=10$ & \alert{\Tclin} & \alert{\AmpLin}\\\bottomrule
 \end{itemize}
 \end{columns}
 \note{\textbf{[1:05 \,|\, clock 10:40]}\par\medskip
-\cue{formula, left bullets} To check these temperatures we use the standard rating method, IEC 60287. It is exactly the network
-of the previous slide. The soil uses an empirical formula for a trefoil, based on Kennelly's image method, which
-assumes the ground surface stays at 15 degrees. And the key point: IEC takes the conductor resistance at the
-conductor temperature, so the calculation is iterated.\par\smallskip
-\cue{table} With our data, IEC gives \IecTheta\,$^\circ$C at 350 A, or \IecAmp\ A at 90\,$^\circ$C, so the datasheet
-rating is consistent with our inputs. Our linear model gives only \Tclin\ degrees, and would allow \AmpLin\ A. So no:
-the linear model does not predict the admissible temperature.\par\smallskip
-\cue{bullets right} Why? The linear model keeps the conductivity at 20 degrees. At \IecTheta\ degrees, IEC's losses are
-\IecPtHot\ instead of \Ptlin\ watts per metre. If we scale our temperature rise with the IEC losses, we get \TcLinIecLoss\ degrees, close to IEC.
+\cue{formula, left bullets} To check this we use the rating method, IEC 60287: the same network, with an empirical
+trefoil formula for the soil that assumes the ground surface stays at 15 degrees. The key point: IEC takes the
+conductor resistance at the conductor temperature, and iterates.\par\smallskip
+\cue{table} With our data, IEC gives \thn{0}{\IecTheta} degrees at 350 A, or \IecAmp\ A at 90 degrees: the datasheet
+rating is consistent with our inputs. Our linear model gives only \thn{0}{\Tclin} degrees, and would allow \AmpLin\ A.
+So no: the linear model does not predict the admissible temperature.\par\smallskip
+\cue{bullets right} Why? The linear model keeps the conductivity at 20 degrees; IEC takes it at about 90. So IEC's losses are
+about \thn{0}{\IecPtHot} instead of \thn{0}{\Ptlin} watts per metre, a quarter more. Scale our temperature rise with
+those losses and we get \thn{0}{\TcLinIecLoss} degrees, close to IEC.
 The rest is the convective surface, the 2D soil, our screen eddy losses and the gap. So the conductivity must follow
 the temperature.}
 \end{frame}
@@ -505,8 +505,8 @@ That stays far below one, so there is no thermal runaway.\par\smallskip
 so the losses rise by a quarter and the hot spot by \thn{0}{\ThNLrise} K. The screen loss even drops: a more
 resistive screen carries less induced current. The magnetic field hardly changes.\par\smallskip
 \cue{last two bullets} So a linear model would rate this cable at \AmpLin\ instead of \Amptrefoil\ A. It is not conservative.
-With the coupled model we now get \Tcnl\ degrees against IEC's \IecTheta, and an ampacity of \Amptrefoil\ A against \IecAmp:
-this is the validation the linear model could not give.}
+With the coupled model we get \thn{0}{\Tcnl} degrees against IEC's \thn{0}{\IecTheta}, and \Amptrefoil\ A against \IecAmp:
+the validation the linear model could not give.}
 \end{frame}
 
 % ============================================================ 5. ARRANGEMENT
