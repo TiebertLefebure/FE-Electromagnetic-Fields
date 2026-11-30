@@ -1,7 +1,8 @@
 % One-page crib sheet for the Q&A on the code of Sections 4 and 5 (slides 10-14).
 % Build: pdflatex code_cheatsheet.tex. Line numbers refer to FE_Code_Slides_Group14/Code_Group14.
 % Values of the extra runs (400 A, rho_soil 1.5, depth 1.5 m) were run on 30 Nov 2026 with the
-% hand-in code; all other values are the slide values.
+% hand-in code; all other values are the slide values. Linear at 400 A = 15 + (76.7-15)(400/350)^2 (exact for
+% the linear model); the linear mesh/domain/h values are the Q4.3-Q4.5 runs of 30 Nov 2026.
 \documentclass[9pt]{extarticle}
 \usepackage[T1]{fontenc}
 \usepackage{newtxtext,newtxmath,microtype,amsmath,enumitem,xcolor,multicol,booktabs,tabularx}
@@ -26,6 +27,15 @@
 $\leftarrow$ included by \f{5/cable.pro} (only resolution \f{Ampacity}).\\
 One mesh (\f{1/cable.geo}): EM box $\subset$ 40\,m$\times$20\,m soil.\\
 \f{3/cable.pro} \Lr{55--56}: $\sigma=\sigma_{20}/(1+\alpha(T_{\text{metal}}-20))$.\par}
+
+\sub{Slides 11--13: which run (default Run = $\sigma(T)$!)}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+11, 12 & \textbf{Linear}: Thermal $>$ Conductivity model = Linear (\f{-setnumber Flag\_NL 0}): 76.7\,°C, 1 pass, 14 s.
+ Iso surface 75.8; \f{AmpLin} 386 A (\Lr{225--226}: $350\sqrt{75/(T-15)}$)\\
+12 & IEC 60287 \Lr{124--152}, printed by every run: \f{IecTheta} 89.2, \f{IecAmp} 351, \f{IecPcHot}+\f{IecPsHot} = 79.5 W/m.
+ 91.4\,°C = $15+(76.7-15)\cdot79.5/64.23$ (\f{losses\_total.dat}), worked out from printed values\\
+13 & \textbf{$\sigma(T)$} = defaults: 92.7\,°C, 10 it.; 345 A = folder 5, \f{-solve Ampacity}\\
+\end{tabularx}
 
 \hd{Section 4: \f{4-Magnetothermal-analysis/cable.pro}}
 \begin{tabularx}{\linewidth}{@{}l Y@{}}
@@ -97,6 +107,15 @@ Times: mesh 4 s $\cdot$ linear 14 s $\cdot$ $\sigma(T)$ 50 s $\cdot$ Ampacity $\
 \f{TcA/TcB/TcC} hot spot/phase $\cdot$ \f{dTcNkt} hot spot$-90$ $\cdot$ \f{dTsurf} surface$-15$ $\cdot$ \f{Nit} iterations $\cdot$ \f{ConvRate} $\cdot$
 \f{QsFrac} \% heat via surface $\cdot$ \f{IecTheta}, \f{IecAmp}, \f{IecTfour} $\cdot$ \f{AmpLin} (lin.\ only) $\cdot$ Sec.\,5: \f{Amp}, \f{dNkt}, \f{AmpSteps}
 
+\sub{Predict before it finishes}
+\begin{itemize}
+\item Soil $\approx$ 80\,\% of thermal resistance ($T_4$ 2.24 of $\approx$2.8 K\,m/W): $\Delta T\propto\rho_{soil}$ roughly
+\item $\Delta T\propto I^2$, plus $\approx$25\,\% more losses from $\sigma(T)$
+\item $T_{amb}$ +10 K $\Rightarrow$ everything $\approx$+10 K (slightly more via $\sigma$)
+\item Single-point: screen loss $\to\approx$0, $T$ drops; standing voltage 19.5 V/km
+\end{itemize}
+
+
 \columnbreak
 \hd{Change a parameter}
 \begin{tabularx}{\linewidth}{@{}Y l c@{}}\toprule
@@ -117,28 +136,22 @@ Mesh $>$ Mesh factor & \f{MeshFactor} & \textbf{yes}\\
 Thermal $>$ domain width, depth & \f{ThermalHalfWidth}, \f{..Depth} & \textbf{yes}\\\bottomrule
 \end{tabularx}
 
-\sub{Tested results (baseline 92.7\,°C, 10 it.)}
-\begin{tabular}{@{}lll@{}}\toprule
-Change & FE hot spot & IEC\\\midrule
-\f{Flag\_NL 0} & 76.7\,°C, 1 pass, \f{AmpLin} 386 A & --\\
-\f{I\_RMS 400} & 126.2\,°C, 12 it. & 120.8\\
-\f{kSoil 0.6667} ($\rho$=1.5) & 113.1\,°C, 11 it. & 109.1\\
-\f{BurialDepth 1.5} (remesh) & 100.2\,°C, 11 it. & 97.2\\
-iso surface & 91.2\,°C & 89.2\\
-\f{hConv} 5 / 20 & 94.2 / 92.0\,°C & --\\
-MeshFactor 2 / 0.5 & $-1.0$ / $+0.3$ K & --\\\bottomrule
+\sub{Tested results: FE hot spot [°C]}
+\begin{tabular}{@{}llll@{}}\toprule
+Change & linear & $\sigma(T)$ & IEC\\\midrule
+baseline & 76.7 (1 pass) & 92.7 (10 it.) & 89.2\\
+iso surface & 75.8 & 91.2 & 89.2\\
+\f{hConv} 5 / 20 & 77.6 / 76.3 & 94.2 / 92.0 & --\\
+MeshFactor 2 / 0.5 & $-0.7$ / $+0.2$ K & $-1.0$ / $+0.3$ K & --\\
+domain 10 / 40 m & $-0.17$ / $+0.04$ K & -- & --\\
+\f{I\_RMS 400} & 95.6 ($\propto I^2$) & 126.2 (12 it.) & 120.8\\
+\f{kSoil 0.6667} ($\rho$=1.5) & -- & 113.1 (11 it.) & 109.1\\
+\f{BurialDepth 1.5} (remesh) & -- & 100.2 (11 it.) & 97.2\\\bottomrule
 \end{tabular}
-
-\sub{Predict before it finishes}
-\begin{itemize}
-\item Soil $\approx$ 80\,\% of thermal resistance ($T_4$ 2.24 of $\approx$2.8 K\,m/W): $\Delta T\propto\rho_{soil}$ roughly
-\item $\Delta T\propto I^2$, plus $\approx$25\,\% more losses from $\sigma(T)$
-\item $T_{amb}$ +10 K $\Rightarrow$ everything $\approx$+10 K (slightly more via $\sigma$)
-\item Single-point: screen loss $\to\approx$0, $T$ drops; standing voltage 19.5 V/km
-\end{itemize}
 
 \sub{Traps}
 \begin{itemize}
+\item \textbf{Default is $\sigma(T)$}: for slide 11--12 numbers set Conductivity model = Linear first
 \item \textbf{Geometry option = new mesh}, and pass it to \emph{both} gmsh and getdp; otherwise FE uses old geometry, IEC the new value, no error
 \item \f{kSoil} is a \emph{conductivity}: $\rho=1.5\Rightarrow 1/1.5=0.6667$
 \item \f{JacketGap 0} only for trefoil
