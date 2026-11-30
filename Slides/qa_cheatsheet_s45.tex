@@ -1,0 +1,199 @@
+% One-page crib sheet for the Q&A on the results of Sections 4 and 5 (slides 10-14); the code has its own
+% sheet (code_cheatsheet.tex). Build: pdflatex qa_cheatsheet_s45.tex. Numbers: ../Reports/sources/data/values.tex;
+% derived values are computed below with pgfmath, never typed in.
+\documentclass[9pt]{extarticle}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath,microtype,amsmath,enumitem,xcolor,multicol,booktabs,tabularx,pgf}
+\usepackage[a4paper,landscape,margin=7mm]{geometry}
+\definecolor{accent}{HTML}{254C58}
+\input{../Reports/sources/data/values.tex}
+\setlength{\parindent}{0pt}\setlength{\parskip}{1.2pt}
+\setlength{\columnsep}{5mm}\setlength{\columnseprule}{0.2pt}
+\setlist{nosep,leftmargin=3mm,itemsep=0.3pt}
+\newcommand{\hd}[1]{\par\smallskip{\color{accent}\bfseries\large #1}\par\vspace{1pt}\hrule\vspace{2pt}}
+\newcommand{\sub}[1]{\par\smallskip{\color{accent}\bfseries #1}\par}
+\newcommand{\Q}[1]{\par\smallskip{\color{accent}\bfseries #1}\par\nobreak}
+\newcommand{\n}[2]{\pgfmathprintnumber[fixed,fixed zerofill,precision=#1]{#2}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% derived values (same as slide 11 and Reports Q4.4, Q4.6, Q4.9, Section 5)
+\pgfmathsetmacro\Wc{\Pcnl/3}\pgfmathsetmacro\Ws{\Psnl/3}\pgfmathsetmacro\Rise{\Tcnl-15}
+\pgfmathsetmacro\Done{\Wc*\IecTone}\pgfmathsetmacro\Dthree{(\Wc+\Ws)*\IecTthree}
+\pgfmathsetmacro\Dsoil{\Rise-\Done-\Dthree}\pgfmathsetmacro\SoilShare{100*\Dsoil/\Rise}
+\pgfmathsetmacro\FeLam{100*\Psnl/\Pcnl}
+\pgfmathsetmacro\WcIec{0.35*0.35*\IecRcondHot*1000}\pgfmathsetmacro\Ptot{\Pcnl+\Psnl}
+\pgfmathsetmacro\WdShare{100*\AnaWd/\PcPhase}
+\pgfmathsetmacro\RsXsq{(\IecRs/\IecX)^2}
+\pgfmathsetmacro\Xone{ln(2*43.5/35.25)}\pgfmathsetmacro\Xtwo{ln(2*113/35.25)}
+\pagestyle{empty}
+\raggedcolumns
+\begin{document}
+\begin{multicols}{3}
+{\Large\bfseries\color{accent}Q\&A crib sheet -- Section 4 (slides 10--13)}\par
+\smallskip
+{\raggedright 350 A RMS, 50 Hz, trefoil, 0.5 mm gap, both ends bonded, $h=10$, $\sigma(T)$, default mesh unless stated.
+$B$, $J$ are \emph{peak} amplitudes; W/m = kW/km.\par}
+
+\hd{Numbers to know (Section 4)}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}\toprule
+Hot spot B, C / A [°C] & \TcB\ / \TcA\\
+\quad vs 90\,°C limit & \dTcNkt\ K\\
+Linear ($\sigma$ at 20\,°C) / isothermal surface & \Tclin\ / \Tcnliso\\
+IEC 60287 at 350 A & \IecTheta\\
+Ground surface max.\ (rise) & \Tsnl\ (+\dTsurf\ K)\\
+Heat leaving via the surface & \QsFrac\,\%\\\midrule
+Ampacity FE / IEC / NKT / linear [A] & \Amptrefoil\ / \IecAmp\ / 350 / \AmpLin\\\midrule
+$P_c$ lin $\rightarrow\sigma(T)$ [kW/km] & \Pclin\ $\rightarrow$ \Pcnl\ (\dPcNL\,\%)\\
+$P_s$ lin $\rightarrow\sigma(T)$ & \Pslin\ $\rightarrow$ \Psnl\ (\dPsNL\,\%)\\
+$R_{AC}$ [$\Omega$/km] & \Raclin\ $\rightarrow$ \Racnl\\
+Screen current [A RMS] & \Islin\ $\rightarrow$ \Isnl\\
+$L$ [mH/km] & \Llin\ $\rightarrow$ \Lnl\\\midrule
+Coupling iterations (all meshes) / rate & \Nitnl\ / \ConvRate\\
+Unknowns magnetic / thermal & \MDofsnl\ / \TDofsnl\\\bottomrule
+\end{tabular*}
+
+\sub{Thermal network of one cable (slide 11)}
+Layer $R=\frac{\rho}{2\pi}\ln\frac{r_2}{r_1}$, $\rho=3.5$ K\,m/W (all polymers), $\frac{\rho}{2\pi}=0.557$.\\
+$W_c=P_c/3=\n{1}{\Wc}$, $W_s=P_s/3=\n{1}{\Ws}$ W/m.\\
+$T_1=0.557\ln\frac{17.4}{7.4}=\IecTone$: $\Delta T=\n{1}{\Wc}\cdot\IecTone=\textbf{\n{1}{\Done} K}$\\
+$T_3=0.557\ln\frac{21.5}{17.85}=\IecTthree$: $(W_c+W_s)T_3=\textbf{\n{1}{\Dthree} K}$\\
+Soil = rest: $\n{1}{\Rise}-\n{1}{\Done}-\n{1}{\Dthree}=\textbf{\n{1}{\Dsoil} K}$ (\n{0}{\SoilShare}\,\%) $\Rightarrow$ \emph{soil limits the rating}.
+
+\sub{IEC 60287 (slide 12)}
+$\theta_c-15=W_c[T_1+(1+\lambda_1)(T_3+T_4)]$, $W_c=I^2R_{AC}(\theta_c)$\\
+$T_4=\frac{1.5}{\pi}\rho_T[\ln(2u)-0.630]$, $u=2L/D_e=\IecU$, $\rho_T=1.2$: \IecTfour\ K\,m/W
+(Kennelly image method + empirical trefoil factor; isothermal surface)\\
+$\lambda_1=\frac{R_s/R_{AC}}{1+(R_s/X)^2}$, $X=2\omega10^{-7}\ln\frac{2s}{d}=\IecX$ $\Omega$/km\\
+At \IecTheta\,°C: $R_{AC}=\IecRcondHot$ $\Omega$/km, $W_c=\n{1}{\WcIec}$ W/m, $\theta_s=\IecThetaS$\,°C, $\lambda_1=\IecLamHot\,\%$ (FE $P_s/P_c$: \n{1}{\FeLam}\,\%).
+Iterate: (1) $W_c$, (2) $\theta_s=\theta_c-W_cT_1\Rightarrow R_s,\lambda_1$, (3) new $\theta_c$.
+
+\sub{Boundary conditions (slide 10)}
+$h$: natural convection $h_c\approx1.7\Delta T^{1/3}\approx2$ (Lienhard) + radiation $4\varepsilon\sigma_{SB}T^3=\Hrad$ ($\varepsilon=0.95$) + wind.
+$h=5/10/20$: \Tcnlhfive\ / \Tcnl\ / \Tcnlhtwenty\,°C. Sides $\pm$20 m: $\partial_nT=0$. Bottom 20 m: 15\,°C.
+Domain 40 m: \dTcDom\ K; 10 m: \dTcDomten\ K (bottom becomes an extra sink: non-conservative).
+Mesh factor 2 / 0.5: \dTcCoarse\ / \dTcFine\ K.
+
+\columnbreak
+\hd{Likely questions -- Section 4}
+\Q{Complex fields, real heat source?}
+$p=\frac12\sigma|j\omega\hat{\mathbf a}+\hat{\mathbf u}_r|^2$ = time average of $J^2/\sigma$ for peak phasors.
+GetDP: \texttt{<a>[...]} evaluates it in the complex magnetic system, returns a real number. Back: $T$ stored
+as field 1, \texttt{sigma[]} reads it per integration point.
+\Q{Why is the thermal domain so much larger?}
+Balanced currents: $\mathbf B$ cancels ($1/r^2$). Heat does not: net line source $\approx$\n{0}{\Ptot} W/m,
+$T\propto\ln r$; its sink, the surface, is 1 m away.
+\Q{Why one mesh?}
+Losses live on the elements where $T$ is solved: no interpolation, one geometry. Elements grow 15 cm per metre
+outside the EM box, so the soil is cheap.
+\Q{Is \Tcnl\,°C acceptable?}
+Strictly no: \dTcNkt\ K above 90\,°C. But within our input uncertainty (filler conductivity halved:
++\dTfiller\ K; $h=5$--20: \Tcnlhfive--\Tcnlhtwenty\,°C; soil): the cable runs \emph{at its limit}, as NKT's rating implies.
+\Q{Why is the FE hotter than IEC (\IecTheta)?}
+(1) Convective surface: +\dTcIso\ K over IEC's isothermal one. (2) IEC $T_4$: image method with an empirical
+trefoil factor; FE: real 2D conduction with mutual heating. (3) FE screen losses include eddy currents
+(\n{1}{\FeLam} vs \IecLamHot\,\%). (4) 0.5 mm gap. FE ampacity \Amptrefoil\ A = \dNkttrefoil\,\% from NKT.
+\Q{Where is the hot spot, why there?}
+Al of the lower cables B, C (deeper, further from the cooling surface); A \dTcAlow\ K cooler. Al isothermal
+($\kappa=237$).
+\Q{The iteration and its convergence?}
+Staggered fixed point: magnetic with $\sigma(T_{k-1})$ $\rightarrow$ $p$ $\rightarrow$ thermal $\rightarrow T_k$, until
+$\|T_k-T_{k-1}\|_2/\|T_k\|_2<10^{-6}$ (all nodes; $\approx10^{-4}$ K at the hot spot). Pass 1 = linear model.
+Linear convergence, factor $\approx\alpha\Delta T/(1+\alpha(T-20))=0.0039\cdot75/1.3\approx\ConvRate$; same \Nitnl\
+iterations on every mesh.
+\Q{Thermal runaway possible?}
+Not here: the factor stays $<1$ because $1/\alpha\approx256$ K $\gg\Delta T$. Needs losses growing faster with $T$:
+soil drying, $\tan\delta(T)$ at EHV.
+\Q{Why does the screen loss \emph{fall}?}
+Conductor: imposed $I$, $P=I^2R$, $R$ +\RhoHot\,\% at \Tcnl\,°C. Screen: induced current, $R_s\gg X$
+($(R_s/X)^2\approx\n{0}{\RsXsq}$ at 20\,°C), so $\lambda_1\approx X^2/(R_sR)$: more resistive $\Rightarrow$ less current.
+\Q{Why do $B$, $L$ barely change, and $J_{\max}$ drop?}
+Currents imposed, $\mu_r=1$. $\delta\propto1/\sqrt\sigma$ grows: less skin/proximity crowding, $J_{\max}$ \dJNL\,\%.
+\Q{Is the linear model conservative?}
+No. $T-15\propto I^2$: $I_{\rm lin}=350\sqrt{75/(\Tclin-15)}=\AmpLin$ A $>$ \Amptrefoil\ A $\Rightarrow$ runs above
+90\,°C, ages faster. Only fine with $\sigma$ at the maximum temperature (what IEC does).
+\Q{Dielectric loss?}
+$W_d=\omega CU_0^2\tan\delta=\AnaWd$ W/m per phase ($\tan\delta=4\cdot10^{-3}$), \n{2}{\WdShare}\,\% of $P_c/3$ at 20\,°C;
+IEC neglects it for XLPE below $U_0=127$ kV.
+\Q{What is missing? Largest uncertainty?}
+Steady state, constant soil (no drying), 2D, no $W_d$. Largest: the thermal environment ($h$, soil, polymer
+$\rho$); FE discretisation errors are far smaller.
+
+\sub{Careful wording}
+\begin{itemize}
+\item ``Ampacity'' = current for a 90\,°C hot spot, same soil (1.2 K\,m/W), 1 m, 15\,°C.
+\item Say ``at its thermal limit'', not ``fails'': \dTcNkt\ K is within the assumptions.
+\item $\lambda_1$ FE = $P_s/P_c$ (incl.\ eddy); IEC = circulating current only.
+\item Linear = $\sigma$ at 20\,°C, \emph{not} IEC (IEC uses $R$ at $\theta_c$).
+\end{itemize}
+\end{multicols}
+\newpage
+\begin{multicols}{3}
+{\Large\bfseries\color{accent}Q\&A crib sheet -- Section 5 (slide 14)}\par
+\smallskip
+{\raggedright Arrangement $\times$ bonding, each case with the coupled $\sigma(T)$ model of Section 4 (same soil, depth, $h$, mesh rules).\par}
+
+\hd{Cases and results}
+Trefoil and flat: $s=43.5$ mm (0.5 mm gap); flat +70: $s=113$ mm. Centre 1 m deep; B in the middle of flat.\\[2pt]
+{\setlength{\tabcolsep}{2.5pt}\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}crrrrrr@{}}\toprule
+Case & bond & $P_s$ & $L$ & $T_{\max}$ & FE & NKT & $\Delta$\%\\\midrule
+trefoil & both & \Pstrefoil & \Ltrefoil & \Tctrefoil & \Amptrefoil & 350 & \dNkttrefoil\\
+ & single & \Pstrefoilsp & \Ltrefoilsp & \Tctrefoilsp & \Amptrefoilsp & 350 & \dNkttrefoilsp\\
+flat & both & \Psflat & \Lflat & \Tcflat & \Ampflat & 350 & \dNktflat\\
+ & single & \Psflatsp & \Lflatsp & \Tcflatsp & \Ampflatsp & 350 & \dNktflatsp\\
+flat +70 & both & \Psflatsev & \Lflatsev & \Tcflatsev & \Ampflatsev & 365 & \dNktflatsev\\
+ & single & \Psflatsevsp & \Lflatsevsp & \Tcflatsevsp & \Ampflatsevsp & 380 & \dNktflatsevsp\\\bottomrule
+\end{tabular*}}\\[1pt]
+{\footnotesize $P_s$ kW/km, $L$ mH/km, $T_{\max}$ °C at 350 A; FE, NKT in A.}
+
+\Q{Why this topic?}
+A practical design question that can be \emph{validated}: NKT rates all six combinations under the same laying conditions.
+\Q{How is the ampacity found?}
+Solve at 350 A, then secant on $\xi=(I/350)^2$: $\xi_1=75/(T_0-15)$,
+$\xi_{k+1}=\xi_k+(90-T_k)\frac{\xi_k-\xi_{k-1}}{T_k-T_{k-1}}$ until $|T-90|<0.01$ K ($\le$\AmpStepsMax\ steps).
+Only $p$ is scaled: for a fixed $\sigma$ the magnetic problem is linear in $I$. Each step is a full $\sigma(T)$ solve.
+\Q{Why does spacing help so little with both ends bonded?}
+Less mutual heating, but the screen loop grows: $X\propto\ln\frac{2s}{d}$, \n{2}{\Xone} $\rightarrow$ \n{2}{\Xtwo}
+($d=35.25$ mm). Circulating current and $P_s$ \Pstrefoil\ $\rightarrow$ \Psflatsev\ kW/km eat the gain.
+\Q{Trefoil vs touching flat?}
+Same spacing; equivalent (\Amptrefoil\ / \Ampflat\ A, NKT 350 both). In flat the middle cable B is the hot one.
+\Q{Why is single-point $P_s$ not zero?}
+No circulating current, but eddy currents in the ring remain (\Pstrefoilsp\ kW/km trefoil).
+\Q{Price of single-point bonding?}
+Standing voltage $U_s=XI$: \Usingle\ V/km FE (IEC \IecUs) at 350 A, growing with $\ln s$: limits the section
+length, needs sheath voltage limiters; cross-bonding for long routes. Trefoil gain: \dAmpSingle\ A.
+\Q{Which arrangement is best?}
+For 350 A: touching trefoil (compact, lowest $L$ and external field; \Tctrefoil\,°C, \Tctrefoilsp\,°C single point).
+More current: flat +70 mm, single point or cross-bonded: \Ampflatsevsp\ A, at a $\approx$3$\times$ wider trench and
+$L$ \dLflat\,\%.
+\Q{Why is the FE slightly below NKT?}
+As in Section 4: convective surface instead of isothermal, eddy losses in the FE screens.
+
+\columnbreak
+\hd{Geometry and formulas}
+$r_j=21.5$ mm jacket, $g$ gap: $s=2r_j+g$; trefoil height $h_\triangle=\frac{\sqrt3}{2}s=37.67$ mm.\\
+Trefoil centres: A $(0,\,25.1)$, B, C $(\mp21.75,\,-12.6)$ mm; flat: $(-s,0)$, $(0,0)$, $(s,0)$.\\
+Group width: trefoil 86.5, flat 130, flat +70 269 mm $\Rightarrow$ $269/86.5\approx3.1\times$ the trench.
+
+\sub{The two logarithms}
+Screen reactance and standing voltage (trefoil, $d=35.25$ mm mean ring diameter):\\
+$X=2\omega10^{-7}\ln\frac{2s}{d}=\IecX$ $\Omega$/km, $U_s=XI=\IecUs$ V/km.\\
+Inductance: $L=2\cdot10^{-7}\ln\frac{s}{r_ce^{-1/4}}=\AnaLgap$ mH/km ($r_c=7.4$ mm); FE \Ltrefoil.\\
+Spacing: $\ln\frac{2s}{d}$ \n{2}{\Xone} $\rightarrow$ \n{2}{\Xtwo}; FE $L$ \Ltrefoil\ $\rightarrow$ \Lflatsev\ (both ends).
+For the flat formation these trefoil formulas give the trend only.
+
+\Q{Why does single-point help the trefoil so little?}
+\CondShare\,\% of its loss is in the conductors (Section 3): removing the screen current gains only
+\dAmpSingle\ A. In the spaced flat formation the screen loss is large, so single point gains much more
+(\Ampflatsev\ $\rightarrow$ \Ampflatsevsp\ A).
+
+\Q{Why the 350 A run \emph{and} the ampacity?}
+At one current the losses, $L$ and $T_{\max}$ compare directly; the ampacity is what NKT publishes, so it validates.
+
+\Q{Cross-bonding?}
+Not modelled. The screens are transposed over three equal minor sections, so the induced voltages cancel:
+no circulating current, as with single point, and the standing voltage is limited to one minor section.
+
+\Q{Why does the hot spot move in flat?}
+Flat: the middle cable B has two neighbours at $s$ and is the hottest (\Tcflat\,°C, both ends); in the trefoil
+the two lower cables are hottest.
+\end{multicols}
+\end{document}
