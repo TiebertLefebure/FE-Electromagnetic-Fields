@@ -13,7 +13,7 @@ defined below (pct = 100 (a/b - 1)).
 import os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-SRC = os.path.join(ROOT, 'Source-Code')
+SRC = os.environ.get('FE_RESULTS', os.path.join(ROOT, 'Source-Code'))   # or a scratch copy of the run
 S1 = os.path.join(SRC, '1-Cable-selection-and-model-setup/results')
 E = os.path.join(SRC, '2-Electrodynamic-analysis/results')
 M = os.path.join(SRC, '3-Magnetoquasistatic-analysis/results')
@@ -123,7 +123,9 @@ magnetic = {'base': 'base', 'stranded': 'stranded', 'stranded-f500': 'strandedfh
             'box06': 'box', 'f0.01': 'fdc', 'f5': 'ffive', 'f500': 'fhund'}
 thermal = {'lin': 'lin', 'nl': 'nl', 'lin-iso': 'liniso', 'nl-iso': 'nliso', 'nl-h5': 'nlhfive',
            'nl-h20': 'nlhtwenty', 'nl-coarse': 'nlcoarse', 'nl-fine': 'nlfine',
-           'nl-dom10': 'nldomten', 'nl-dom40': 'nldomforty'}
+           'nl-dom10': 'nldomten', 'nl-dom40': 'nldomforty',
+           'lin-h5': 'linhfive', 'lin-h20': 'linhtwenty', 'lin-coarse': 'lincoarse', 'lin-fine': 'linfine',
+           'lin-dom10': 'lindomten', 'lin-dom40': 'lindomforty'}
 sec5 = {'trefoil': 'trefoil', 'trefoil-sp': 'trefoilsp', 'flat': 'flat', 'flat-sp': 'flatsp',
         'flat70': 'flatsev', 'flat70-sp': 'flatsevsp'}
 mv = {}
@@ -176,10 +178,14 @@ for k, fm in [('IecTone', '{:.3f}'), ('IecTthree', '{:.3f}'), ('IecTfour', '{:.3
     put(k, r[k], fm)
 put('AmpLin', refs(os.path.join(T, 'lin'))['AmpLin'], '{:.0f}')
 rl = refs(os.path.join(T, 'lin'))                            # Q4.8: peak |B| and |J|, linear and sigma(T)
+for k, fm in [('QsFrac', '{:.1f}'), ('dTcNkt', '{:+.1f}'), ('dTsurf', '{:.1f}'), ('TcA', '{:.2f}'),   # Q4.2-Q4.6 (linear)
+              ('TcB', '{:.2f}'), ('TcC', '{:.2f}'), ('dTcAlow', '{:.1f}')]:
+    put(k + 'Lin', rl[k], fm)
+put('dTcMarginLin', -rl['dTcNkt'], '{:.1f}')                  # Q4.4: margin below 90 C
 put('BmaxLin', rl['Bmax'], '{:.2f}'); put('BmaxNL', r['Bmax'], '{:.2f}')
 put('JmaxLin', rl['Jmax'], '{:.3f}'); put('JmaxNL', r['Jmax'], '{:.3f}')
 put('dBNL', pct(r['Bmax'], rl['Bmax']), '{:+.2f}'); put('dJNL', pct(r['Jmax'], rl['Jmax']), '{:+.1f}')
-for case in ['nl', 'nl-coarse', 'nl-fine']:                                   # thermal unknowns (Q4.3 x-axis)
+for case in ['nl', 'nl-coarse', 'nl-fine', 'lin', 'lin-coarse', 'lin-fine']:   # thermal unknowns (Q4.3 x-axis)
     put('TDofs' + thermal[case], dofs(os.path.join(T, case), 1), '{:,}')
 n, l = mv['nl'], mv['lin']                                                      # between runs
 put('dPtNL', pct(n['Pt'], l['Pt']), '{:+.1f}'); put('dPcNL', pct(n['Pc'], l['Pc']), '{:+.1f}')
@@ -188,6 +194,14 @@ put('dLNL', pct(n['L'], l['L']), '{:+.2f}'); put('dTcNL', n['Tc'] - l['Tc'], '{:
 put('dTcIso', n['Tc'] - mv['nliso']['Tc'], '{:.1f}')
 put('dTcFine', mv['nlfine']['Tc'] - n['Tc'], '{:+.1f}'); put('dTcCoarse', mv['nlcoarse']['Tc'] - n['Tc'], '{:+.1f}')
 put('dTcDom', mv['nldomforty']['Tc'] - n['Tc'], '{:+.2f}'); put('dTcDomten', mv['nldomten']['Tc'] - n['Tc'], '{:+.2f}')
+put('dTcIsoLin', l['Tc'] - mv['liniso']['Tc'], '{:.1f}')                        # Q4.3-Q4.6, linear model
+put('dTcFineLin', mv['linfine']['Tc'] - l['Tc'], '{:+.1f}'); put('dTcCoarseLin', mv['lincoarse']['Tc'] - l['Tc'], '{:+.1f}')
+put('dTcDomLin', mv['lindomforty']['Tc'] - l['Tc'], '{:+.2f}'); put('dTcDomtenLin', mv['lindomten']['Tc'] - l['Tc'], '{:+.2f}')
+put('dTcIecLin', rl['IecTheta'] - l['Tc'], '{:.1f}'); put('dTcIecNL', n['Tc'] - r['IecTheta'], '{:+.1f}')
+put('dAmpLinIec', pct(rl['AmpLin'], rl['IecAmp']), '{:+.1f}')
+iecPt = rl['IecPcHot'] + rl['IecPsHot']                         # Q4.6: IEC losses at the IEC conductor temperature
+put('IecPtHot', iecPt, '{:.1f}'); put('dPtIecLin', pct(iecPt, l['Pt']), '{:+.1f}')
+put('TcLinIecLoss', 15 + (l['Tc'] - 15) * iecPt / l['Pt'], '{:.1f}')   # linear FE rise scaled to the IEC losses
 
 # ===================================================================== Section 5
 dev, steps = [], []
@@ -222,7 +236,8 @@ for case, name in [('gap', 'radial_healthy'), ('defect', 'radial_defect'), ('thi
 for case, name in [('nl', 'nl_history'), ('nl-coarse', 'nl_history_coarse'), ('nl-fine', 'nl_history_fine')]:
     hist = [l_.split() for l_ in open(os.path.join(T, case, 'convergence.txt'))]
     csv(name + '.csv', 'it,rel', [(int(float(x[1])), x[2]) for x in hist])
-for case, name in [('nl', 'surface_nl'), ('nl-h20', 'surface_h20'), ('nl-h5', 'surface_h5')]:
+for case, name in [('nl', 'surface_nl'), ('nl-h20', 'surface_h20'), ('nl-h5', 'surface_h5'),
+                   ('lin', 'surface_lin'), ('lin-h20', 'surface_lin_h20'), ('lin-h5', 'surface_lin_h5')]:
     prof = [l_.split() for l_ in open(os.path.join(T, case, 'T_surface_profile.txt'))]
     csv(name + '.csv', 'x,T', [(f'{float(x[0]):.3f}', f'{float(x[3]):.4f}') for x in prof])
 # Q3.2: |J| (A/mm2) along phase A's vertical diameter; s < 0 = side facing the trefoil centre.

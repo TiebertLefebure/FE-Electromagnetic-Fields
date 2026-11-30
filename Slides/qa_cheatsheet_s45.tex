@@ -16,11 +16,11 @@
 \newcommand{\n}[2]{\pgfmathprintnumber[fixed,fixed zerofill,precision=#1]{#2}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 % derived values (same as slide 11 and Reports Q4.4, Q4.6, Q4.9, Section 5)
-\pgfmathsetmacro\Wc{\Pcnl/3}\pgfmathsetmacro\Ws{\Psnl/3}\pgfmathsetmacro\Rise{\Tcnl-15}
+\pgfmathsetmacro\Wc{\Pclin/3}\pgfmathsetmacro\Ws{\Pslin/3}\pgfmathsetmacro\Rise{\Tclin-15}
 \pgfmathsetmacro\Done{\Wc*\IecTone}\pgfmathsetmacro\Dthree{(\Wc+\Ws)*\IecTthree}
 \pgfmathsetmacro\Dsoil{\Rise-\Done-\Dthree}\pgfmathsetmacro\SoilShare{100*\Dsoil/\Rise}
-\pgfmathsetmacro\FeLam{100*\Psnl/\Pcnl}
-\pgfmathsetmacro\WcIec{0.35*0.35*\IecRcondHot*1000}\pgfmathsetmacro\Ptot{\Pcnl+\Psnl}
+\pgfmathsetmacro\FeLam{100*\Pslin/\Pclin}
+\pgfmathsetmacro\WcIec{0.35*0.35*\IecRcondHot*1000}\pgfmathsetmacro\Ptot{\Pclin+\Pslin}
 \pgfmathsetmacro\WdShare{100*\AnaWd/\PcPhase}
 \pgfmathsetmacro\RsXsq{(\IecRs/\IecX)^2}
 \pgfmathsetmacro\Xone{ln(2*43.5/35.25)}\pgfmathsetmacro\Xtwo{ln(2*113/35.25)}
@@ -30,18 +30,24 @@
 \begin{multicols}{3}
 {\Large\bfseries\color{accent}Q\&A crib sheet -- Section 4 (slides 10--13)}\par
 \smallskip
-{\raggedright 350 A RMS, 50 Hz, trefoil, 0.5 mm gap, both ends bonded, $h=10$, $\sigma(T)$, default mesh unless stated.
+{\raggedright 350 A RMS, 50 Hz, trefoil, 0.5 mm gap, both ends bonded, $h=10$, default mesh unless stated.
+\textbf{Q4.1--Q4.6: linear} ($\sigma$ at 20\,°C, one pass); \textbf{Q4.7--Q4.9: $\sigma(T)$} (assignment order).
 $B$, $J$ are \emph{peak} amplitudes; W/m = kW/km.\par}
 
 \hd{Numbers to know (Section 4)}
 \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}\toprule
-Hot spot B, C / A [°C] & \TcB\ / \TcA\\
-\quad vs 90\,°C limit & \dTcNkt\ K\\
-Linear ($\sigma$ at 20\,°C) / isothermal surface & \Tclin\ / \Tcnliso\\
-IEC 60287 at 350 A & \IecTheta\\
-Ground surface max.\ (rise) & \Tsnl\ (+\dTsurf\ K)\\
-Heat leaving via the surface & \QsFrac\,\%\\\midrule
-Ampacity FE / IEC / NKT / linear [A] & \Amptrefoil\ / \IecAmp\ / 350 / \AmpLin\\\midrule
+\multicolumn{2}{@{}l}{\textit{Linear (Q4.3--Q4.6)}}\\
+Hot spot B, C / A [°C] & \TcBLin\ / \TcALin\\
+\quad below the 90\,°C limit & \dTcMarginLin\ K\\
+Isothermal surface [°C] & \Tcliniso\ ($-$\dTcIsoLin\ K)\\
+Ground surface max.\ (rise) & \Tslin\ (+\dTsurfLin\ K)\\
+Heat leaving via the surface & \QsFracLin\,\%\\
+IEC 60287 at 350 A / linear FE & \IecTheta\ / \Tclin\ ($-$\dTcIecLin\ K)\\
+IEC losses at \IecTheta\,°C / linear FE [W/m] & \IecPtHot\ / \Ptlin\ (\dPtIecLin\,\%)\\
+Linear FE rise $\times$ IEC losses & \TcLinIecLoss\,°C\\\midrule
+\multicolumn{2}{@{}l}{\textit{$\sigma(T)$ (Q4.7--Q4.9)}}\\
+Hot spot / vs 90\,°C / vs IEC & \Tcnl\ / \dTcNkt\ / \dTcIecNL\ K\\
+Ampacity $\sigma(T)$ / IEC / NKT / linear [A] & \Amptrefoil\ / \IecAmp\ / 350 / \AmpLin\\\midrule
 $P_c$ lin $\rightarrow\sigma(T)$ [kW/km] & \Pclin\ $\rightarrow$ \Pcnl\ (\dPcNL\,\%)\\
 $P_s$ lin $\rightarrow\sigma(T)$ & \Pslin\ $\rightarrow$ \Psnl\ (\dPsNL\,\%)\\
 $R_{AC}$ [$\Omega$/km] & \Raclin\ $\rightarrow$ \Racnl\\
@@ -51,7 +57,7 @@ Coupling iterations (all meshes) / rate & \Nitnl\ / \ConvRate\\
 Unknowns magnetic / thermal & \MDofsnl\ / \TDofsnl\\\bottomrule
 \end{tabular*}
 
-\sub{Thermal network of one cable (slide 11)}
+\sub{Thermal network of one cable, linear (slide 11)}
 Layer $R=\frac{\rho}{2\pi}\ln\frac{r_2}{r_1}$, $\rho=3.5$ K\,m/W (all polymers), $\frac{\rho}{2\pi}=0.557$.\\
 $W_c=P_c/3=\n{1}{\Wc}$, $W_s=P_s/3=\n{1}{\Ws}$ W/m.\\
 $T_1=0.557\ln\frac{17.4}{7.4}=\IecTone$: $\Delta T=\n{1}{\Wc}\cdot\IecTone=\textbf{\n{1}{\Done} K}$\\
@@ -63,36 +69,38 @@ $\theta_c-15=W_c[T_1+(1+\lambda_1)(T_3+T_4)]$, $W_c=I^2R_{AC}(\theta_c)$\\
 $T_4=\frac{1.5}{\pi}\rho_T[\ln(2u)-0.630]$, $u=2L/D_e=\IecU$, $\rho_T=1.2$: \IecTfour\ K\,m/W
 (Kennelly image method + empirical trefoil factor; isothermal surface)\\
 $\lambda_1=\frac{R_s/R_{AC}}{1+(R_s/X)^2}$, $X=2\omega10^{-7}\ln\frac{2s}{d}=\IecX$ $\Omega$/km\\
-At \IecTheta\,°C: $R_{AC}=\IecRcondHot$ $\Omega$/km, $W_c=\n{1}{\WcIec}$ W/m, $\theta_s=\IecThetaS$\,°C, $\lambda_1=\IecLamHot\,\%$ (FE $P_s/P_c$: \n{1}{\FeLam}\,\%).
+At \IecTheta\,°C: $R_{AC}=\IecRcondHot$ $\Omega$/km, $W_c=\n{1}{\WcIec}$ W/m, $\theta_s=\IecThetaS$\,°C, $\lambda_1=\IecLamHot\,\%$ (20\,°C: \IecLam\,\%; linear FE $P_s/P_c$: \n{1}{\FeLam}\,\%).
 Iterate: (1) $W_c$, (2) $\theta_s=\theta_c-W_cT_1\Rightarrow R_s,\lambda_1$, (3) new $\theta_c$.
 
 \sub{Boundary conditions (slide 10)}
 $h$: natural convection $h_c\approx1.7\Delta T^{1/3}\approx2$ (Lienhard) + radiation $4\varepsilon\sigma_{SB}T^3=\Hrad$ ($\varepsilon=0.95$) + wind.
-$h=5/10/20$: \Tcnlhfive\ / \Tcnl\ / \Tcnlhtwenty\,°C. Sides $\pm$20 m: $\partial_nT=0$. Bottom 20 m: 15\,°C.
-Domain 40 m: \dTcDom\ K; 10 m: \dTcDomten\ K (bottom becomes an extra sink: non-conservative).
-Mesh factor 2 / 0.5: \dTcCoarse\ / \dTcFine\ K.
+Linear, $h=5/10/20$: \Tclinhfive\ / \Tclin\ / \Tclinhtwenty\,°C. Sides $\pm$20 m: $\partial_nT=0$. Bottom 20 m: 15\,°C.
+Linear: domain 40 m: \dTcDomLin\ K; 10 m: \dTcDomtenLin\ K (bottom becomes an extra sink: non-conservative).
+Mesh factor 2 / 0.5: \dTcCoarseLin\ / \dTcFineLin\ K ($\sigma(T)$: \dTcCoarse\ / \dTcFine\ K).
 
 \columnbreak
 \hd{Likely questions -- Section 4}
 \Q{Complex fields, real heat source?}
 $p=\frac12\sigma|j\omega\hat{\mathbf a}+\hat{\mathbf u}_r|^2$ = time average of $J^2/\sigma$ for peak phasors.
-GetDP: \texttt{<a>[...]} evaluates it in the complex magnetic system, returns a real number. Back: $T$ stored
-as field 1, \texttt{sigma[]} reads it per integration point.
+GetDP: \texttt{<a>[...]} evaluates it in the complex magnetic system, returns a real number. Linear: $\sigma_{20}$,
+one pass. $\sigma(T)$ (Q4.7): $T$ stored as field 1, \texttt{sigma[]} reads it per integration point.
 \Q{Why is the thermal domain so much larger?}
 Balanced currents: $\mathbf B$ cancels ($1/r^2$). Heat does not: net line source $\approx$\n{0}{\Ptot} W/m,
 $T\propto\ln r$; its sink, the surface, is 1 m away.
 \Q{Why one mesh?}
 Losses live on the elements where $T$ is solved: no interpolation, one geometry. Elements grow 15 cm per metre
 outside the EM box, so the soil is cheap.
-\Q{Is \Tcnl\,°C acceptable?}
-Strictly no: \dTcNkt\ K above 90\,°C. But within our input uncertainty (filler conductivity halved:
-+\dTfiller\ K; $h=5$--20: \Tcnlhfive--\Tcnlhtwenty\,°C; soil): the cable runs \emph{at its limit}, as NKT's rating implies.
-\Q{Why is the FE hotter than IEC (\IecTheta)?}
-(1) Convective surface: +\dTcIso\ K over IEC's isothermal one. (2) IEC $T_4$: image method with an empirical
-trefoil factor; FE: real 2D conduction with mutual heating. (3) FE screen losses include eddy currents
-(\n{1}{\FeLam} vs \IecLamHot\,\%). (4) 0.5 mm gap. FE ampacity \Amptrefoil\ A = \dNkttrefoil\,\% from NKT.
+\Q{Q4.4: is \Tclin\,°C within the limit?}
+Yes on the linear model, \dTcMarginLin\ K below 90\,°C, but optimistic: $\sigma$ at 20\,°C for a conductor at 77\,°C.
+\Q{Q4.6: why is the linear FE colder than IEC (\IecTheta)?}
+IEC takes $R_{AC}$ at $\theta_c$: losses \IecPtHot\ vs \Ptlin\ W/m (\dPtIecLin\,\%); our rise scaled: \TcLinIecLoss\,°C.
+Rest: (1) convective surface +\dTcIsoLin\ K; (2) IEC $T_4$ empirical vs 2D conduction; (3) FE screen eddy
+losses ($\lambda_1$ \n{1}{\FeLam} vs \IecLam\,\% at 20\,°C); (4) 0.5 mm gap. So: no, it does not predict 90\,°C.
+\Q{And with $\sigma(T)$ (Q4.9)?}
+\Tcnl\,°C, \dTcIecNL\ K over IEC, \dTcNkt\ K over 90\,°C: within input uncertainty (filler halved +\dTfiller\ K;
+$h=5$--20: \Tcnlhfive--\Tcnlhtwenty\,°C): \emph{at its limit}. Ampacity \Amptrefoil\ A (\dNkttrefoil\,\% from NKT).
 \Q{Where is the hot spot, why there?}
-Al of the lower cables B, C (deeper, further from the cooling surface); A \dTcAlow\ K cooler. Al isothermal
+Al of the lower cables B, C (deeper, further from the cooling surface); A \dTcAlowLin\ K cooler. Al isothermal
 ($\kappa=237$).
 \Q{The iteration and its convergence?}
 Staggered fixed point: magnetic with $\sigma(T_{k-1})$ $\rightarrow$ $p$ $\rightarrow$ thermal $\rightarrow T_k$, until
@@ -120,7 +128,7 @@ $\rho$); FE discretisation errors are far smaller.
 \sub{Careful wording}
 \begin{itemize}
 \item ``Ampacity'' = current for a 90\,°C hot spot, same soil (1.2 K\,m/W), 1 m, 15\,°C.
-\item Say ``at its thermal limit'', not ``fails'': \dTcNkt\ K is within the assumptions.
+\item $\sigma(T)$: say ``at its thermal limit'', not ``fails'': \dTcNkt\ K is within the assumptions.
 \item $\lambda_1$ FE = $P_s/P_c$ (incl.\ eddy); IEC = circulating current only.
 \item Linear = $\sigma$ at 20\,°C, \emph{not} IEC (IEC uses $R$ at $\theta_c$).
 \end{itemize}

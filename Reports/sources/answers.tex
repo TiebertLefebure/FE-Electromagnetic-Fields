@@ -148,11 +148,11 @@ current, so the total losses fall from \Ptbase\ to \Ptsingle\ kW/km (\dPtSingle\
 which limits the section length and requires sheath voltage limiters.}
 \newcommand{\AnsFourOne}{%
 We solve steady-state heat conduction, \(-\nabla\cdot(\kappa\nabla T)=p\), with the Joule loss
-density \(p=|\hat{\mathbf j}|^2/(2\sigma)=\tfrac12\sigma(T)|j\omega\hat{\mathbf a}+\hat{\mathbf u}_r|^2\) as heat
+density \(p=|\hat{\mathbf j}|^2/(2\sigma)=\tfrac12\sigma|j\omega\hat{\mathbf a}+\hat{\mathbf u}_r|^2\) as heat
 source in the aluminium and copper. The factor \(\tfrac12\) turns the complex peak phasors into a real,
 time-averaged loss density; in GetDP the expression is evaluated on the complex magnetic solution with
-\texttt{<a>[...]} and \texttt{SquNorm}, which returns a real number. In the coupled model the conductivity depends
-on temperature, \(\sigma=\sigma_{20}/(1+\alpha(T-20))\).}
+\texttt{<a>[...]} and \texttt{SquNorm}, which returns a real number. In this linear case \(\sigma\) is constant
+(its 20\,\(^\circ\)C value), so the magnetic problem does not depend on \(T\): one magnetic solve, then one thermal solve.}
 \newcommand{\AnsFourTwo}{%
 The cables are cooled by conduction through the soil to the ground surface, where the heat leaves
 by convection and radiation; we model this with \(-\kappa\,\partial_nT=h(T-T_{\rm amb})\) and
@@ -163,29 +163,30 @@ decays only like \(\ln r\), while the field of the balanced currents decays like
 0.6 m electromagnetic box is a sub-domain of the thermal domain, so no interpolation is needed.}
 \newcommand{\AnsFourThree}{%
 The ambient temperature is 15\,\(^\circ\)C for the air and the deep soil, as in the NKT rating.
-Compared with the default mesh, the hot spot changes by \dTcCoarse\ K on the coarse mesh (MeshFactor 2) and by
-\dTcFine\ K on the fine one (0.5), so it converges, and enlarging the domain from 20 to
-40 m changes it by \dTcDom\ K, so the default mesh and domain are adequate. A 10 m domain changes the hot spot by
-\dTcDomten\ K, because its 15\,\(^\circ\)C bottom then acts as an extra heat sink.}
+Compared with the default mesh, the hot spot changes by \dTcCoarseLin\ K on the coarse mesh (MeshFactor 2) and by
+\dTcFineLin\ K on the fine one (0.5), so it converges, and enlarging the domain from 20 to
+40 m changes it by \dTcDomLin\ K, so the default mesh and domain are adequate. A 10 m domain changes the hot spot by
+\dTcDomtenLin\ K, because its 15\,\(^\circ\)C bottom then acts as an extra heat sink.}
 \newcommand{\AnsFourFour}{%
-The hot spot is \Tcnl\,\(^\circ\)C, in the aluminium of the two lower cables (B and C); the top cable
-is \dTcAlow\ K cooler because it is closer to the ground surface. The aluminium is nearly isothermal, and most of
-the temperature drop is across the XLPE and the soil. Is it within the limit? Strictly no: at the rated 350 A the hot spot is \dTcNkt\ K above the
-90\,\(^\circ\)C limit for XLPE given by NKT. The excess is small, within the uncertainty of our assumptions (soil,
-\(h\), filler conductivity), so the cable runs at its thermal limit at 350 A, as NKT's rating implies.}
+The hot spot is \Tclin\,\(^\circ\)C, in the aluminium of the two lower cables (B and C); the top cable
+is \dTcAlowLin\ K cooler because it is closer to the ground surface. The aluminium is nearly isothermal, and most of
+the temperature drop is across the XLPE and the soil. Is it within the limit? Yes: at the rated 350 A the hot spot is
+\dTcMarginLin\ K below the 90\,\(^\circ\)C limit for XLPE given by NKT. This margin assumes the conductivity at
+20\,\(^\circ\)C for a conductor at about 77\,\(^\circ\)C; Q4.6 checks it against IEC 60287.}
 \newcommand{\AnsFourFive}{%
-The ground above the trefoil is warmed by \dTsurf\ K, to a maximum of \Tsnl\,\(^\circ\)C at the
+The ground above the trefoil is warmed by \dTsurfLin\ K, to a maximum of \Tslin\,\(^\circ\)C at the
 ground/air interface, and this warming spreads over a few metres. With a Dirichlet condition \(T=15\,^\circ\)C at
-the surface, the hot spot drops by \dTcIso\ K to \Tcnliso\,\(^\circ\)C: the isothermal surface is slightly
+the surface, the hot spot drops by \dTcIsoLin\ K to \Tcliniso\,\(^\circ\)C: the isothermal surface is slightly
 non-conservative, because it removes the small thermal resistance \(1/h\) of the surface.}
 \newcommand{\AnsFourSix}{%
-At the rated 350 A (NKT datasheet), the IEC 60287 calculation gives \IecTheta\,\(^\circ\)C; the current that
-gives exactly 90\,\(^\circ\)C, the ampacity, is \IecAmp\ A. This confirms the NKT rating with our material data.
-Our FE model gives \Tcnl\,\(^\circ\)C at 350 A (\Tcnliso\,\(^\circ\)C with an isothermal surface) and an ampacity
-of \Amptrefoil\ A (found by a secant search on \(I^2\)), so it predicts the admissible conductor temperature within a
-few kelvin. The differences come from the convective ground surface (IEC assumes an isothermal one), the empirical
-IEC formula for the soil resistance of a trefoil against our full 2D conduction with mutual heating, the eddy losses
-included in our screens, and the 0.5 mm gap.}
+No. At the rated 350 A, IEC 60287 gives \IecTheta\,\(^\circ\)C and an ampacity of \IecAmp\ A, which confirms the NKT
+rating with our data. Our linear FE model gives only \Tclin\,\(^\circ\)C (\dTcIecLin\ K below IEC; \Tcliniso\,\(^\circ\)C
+with an isothermal surface) and \AmpLin\ A (\dAmpLinIec\,\%), so it does not predict the admissible conductor
+temperature. The main difference is the conductor resistance: IEC evaluates \(R_{AC}\) at the conductor temperature
+(\IecRcondHot\ \(\Omega\)/km at \IecTheta\,\(^\circ\)C), our linear model at 20\,\(^\circ\)C (\Rclin\ \(\Omega\)/km), so
+the IEC losses are \IecPtHot\ against our \Ptlin\ W/m (\dPtIecLin\,\%). Scaled to the IEC losses, the FE hot spot
+would be \TcLinIecLoss\,\(^\circ\)C; the rest comes from the convective surface (IEC: isothermal), the empirical IEC
+soil resistance against our 2D conduction, our screen eddy losses and the 0.5 mm gap.}
 \newcommand{\AnsFourSeven}{%
 Our criterion is the relative increment of the vector of all nodal temperatures in the Euclidean
 norm, \(\|T_k-T_{k-1}\|_2/\|T_k\|_2<10^{-6}\). The staggered iteration needs \Nitnl\ iterations, the same number on
@@ -203,7 +204,8 @@ crowding. The surface temperature rises from \Tslin\ to \Tsnl\,\(^\circ\)C.}
 \newcommand{\AnsFourNine}{%
 No, the linear model is not conservative: it underestimates the losses and the hot spot (by
 \dTcNL\ K). Used for rating, it would allow about \AmpLin\ A instead of \Amptrefoil\ A, so the conductor would run
-above 90\,\(^\circ\)C and the insulation would age faster. A linear model is only acceptable with \(\sigma\)
+above 90\,\(^\circ\)C and the insulation would age faster. With \(\sigma(T)\) the FE agrees with IEC 60287
+(Q4.6): \Tcnl\ against \IecTheta\,\(^\circ\)C at 350 A, and an ampacity of \Amptrefoil\ against \IecAmp\ A. A linear model is only acceptable with \(\sigma\)
 evaluated at the maximum operating temperature, which is what IEC 60287 does.}
 \newcommand{\AnsFive}{%
 For the specified 350 A the best arrangement is the datasheet's touching trefoil: it is the most

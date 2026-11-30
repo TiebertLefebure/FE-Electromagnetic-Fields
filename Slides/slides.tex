@@ -360,102 +360,123 @@ currents in the rings. Screen current \Isbase\ A against IEC \IecIs.
 % ============================================================ 4. THERMAL
 \section{4\quad Magneto-thermal analysis}
 
-% Thermal network of one cable (slides 11-12): layer drops from the FE losses (values.tex), as in Q4.4.
-\pgfmathsetmacro\ThWc{\Pcnl/3}\pgfmathsetmacro\ThWs{\Psnl/3}
-\pgfmathsetmacro\ThRise{\Tcnl-15}\pgfmathsetmacro\ThDone{\ThWc*\IecTone}
+% Thermal network of one cable (slides 11-12): layer drops from the linear FE losses (values.tex), as in Q4.4.
+\pgfmathsetmacro\ThWc{\Pclin/3}\pgfmathsetmacro\ThWs{\Pslin/3}
+\pgfmathsetmacro\ThRise{\Tclin-15}\pgfmathsetmacro\ThDone{\ThWc*\IecTone}
 \pgfmathsetmacro\ThDthree{(\ThWc+\ThWs)*\IecTthree}\pgfmathsetmacro\ThDsoil{\ThRise-\ThDone-\ThDthree}
-\pgfmathsetmacro\ThNLrise{\Tcnl-\Tclin}\pgfmathsetmacro\ThExcess{\Tcnl-90}
+\pgfmathsetmacro\ThFeLam{100*\Pslin/\Pclin}
+\pgfmathsetmacro\ThNLrise{\Tcnl-\Tclin}
 \newcommand{\thn}[2]{\pgfmathprintnumber[fixed,fixed zerofill,precision=#1]{#2}}
 % Speaker notes of Sections 4-5: spoken text; [cue] = where to point on the slide.
 \newcommand{\cue}[1]{{\color{KULMid}\itshape[#1]}\ }
 
 \begin{frame}{Coupled magneto-thermal model \q{Q4.1, Q4.2}}
 \small
-\[-\nabla\cdot(\kappa\nabla T)=p,\qquad p=\tfrac12\,\sigma(T)\,|j\omega\hat{\mathbf a}+\hat{\mathbf u}_r|^2\]
-\centering\wfig{domain}{3.5cm}\par\bigskip
-{\small time-averaged Joule loss\quad$\cdot$\quad $h=10$ W/(m$^2$K)\quad$\cdot$\quad
-\alert{\QsFrac\,\%} of the heat via the surface\quad$\cdot$\quad one mesh}
+\[-\nabla\cdot(\kappa\nabla T)=p,\qquad p=\tfrac12\,\sigma_{20}\,|j\omega\hat{\mathbf a}+\hat{\mathbf u}_r|^2\]
+\centering\wfig{domain}{3.1cm}\par\raggedright
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}\small
+\item Heat source $p$: Joule loss of the magnetic solution, averaged over one period (real); linear: $\sigma$ at 20\,$^\circ$C, one pass
+\item Ground surface: $h=10$ W/(m$^2$K) $\approx$ 2 convection + \Hrad\ radiation + wind
+\end{itemize}
+\column{0.5\textwidth}
+\begin{itemize}\small
+\item Heat does not cancel like $\mathbf B$ ($\ln r$ vs $1/r^2$): 40 m $\times$ 20 m; \QsFracLin\,\% leaves through the surface
+\item One mesh: the EM box is part of the soil mesh, no interpolation
+\end{itemize}
+\end{columns}
 \note{\textbf{[0:50 \,|\, clock 8:30]}\quad\emph{Speaker 3 takes over.}\par\medskip
-\cue{equation} Now we add temperature. The heat source is the Joule loss of the magnetic model, averaged over
-one period: a real number, so the heat equation is an ordinary real problem.\par\smallskip
-\cue{figure} The cables are cooled through the ground surface, one metre up. We describe that with a heat
+\cue{equation, first bullet} Now we add temperature. The heat source is the Joule loss of the magnetic model, averaged over
+one period: a real number, so the heat equation is an ordinary real problem. Up to Q4.6 the conductivity stays at its
+20-degree value, so one magnetic solve and one thermal solve are enough.\par\smallskip
+\cue{figure, second bullet} The cables are cooled through the ground surface, one metre up. We describe that with a heat
 transfer coefficient of 10: about 2 from natural convection, \Hrad\ from radiation, plus some wind.\par\smallskip
-Why so large a domain? For the magnetic field a 0.6 m box was enough: the three phases cancel at a distance.
+\cue{right bullets} Why so large a domain? For the magnetic field a 0.6 m box was enough: the three phases cancel at a distance.
 Heat does not cancel; all of it must reach the surface.
-\cue{bottom line} Indeed, \QsFrac\,\% leaves there. The magnetic box is part of this mesh, so no interpolation.}
+Indeed, \QsFracLin\,\% leaves there. The magnetic box is part of this mesh, so no interpolation.}
 \end{frame}
 
-\begin{frame}{Temperatures at 350 A: the soil sets the limit \q{Q4.3--Q4.5}}
-\begin{columns}[c]
+\begin{frame}{Temperatures at 350 A, linear model: the soil sets the limit \q{Q4.3--Q4.5}}
+\begin{columns}[T]
 \column{0.25\textwidth}\centering
-\map{0.82\linewidth}{t_cables_nl}\\[-1pt]\cbTc{0.9\linewidth}\\[-1pt]{\scriptsize $T$ in the cables [$^\circ$C]}
-\column{0.75\textwidth}\centering
-{\footnotesize Thermal network of one cable}\\[4pt]
-\begin{tikzpicture}[font=\scriptsize,>=Stealth,x=0.8cm,res/.style={draw,thick,fill=white,minimum width=10mm,minimum height=3.6mm}]
+\map{0.82\linewidth}{t_cables_lin}\\[-1pt]\cbTc{0.9\linewidth}\\[-1pt]{\scriptsize $T$ in the cables [$^\circ$C]}
+\column{0.75\textwidth}\small
+{\footnotesize Thermal network of one cable, with the FE losses $W_c=\thn{1}{\ThWc}$ and $W_s=\thn{1}{\ThWs}$ W/m}\\[3pt]
+\centering\begin{tikzpicture}[font=\scriptsize,>=Stealth,x=0.8cm,res/.style={draw,thick,fill=white,minimum width=10mm,minimum height=3.6mm}]
 \draw[thick] (0,0) -- (9,0);
 \node[res] at (1.5,0) {$T_1$}; \node[res] at (4.5,0) {$T_3$}; \node[res] at (7.5,0) {soil};
-\foreach \p/\l/\w in {0/{$\theta_c$}/left, 3/{$\theta_s$}/{above right}, 6/{$\theta_e$}/above, 9/{15\,$^\circ$C}/right}
+\foreach \p/\l/\w in {0/{$\theta_c$ \Tclin\,$^\circ$C}/left, 3/{$\theta_s$}/{above right}, 6/{$\theta_e$}/above, 9/{15\,$^\circ$C}/right}
   {\fill (\p,0) circle (1.4pt); \node[\w=2pt] at (\p,0) {\l};}
-\draw[->,thick,cB] (0,0.75) node[above] {$W_c=\thn{1}{\ThWc}$ W/m} -- (0,0.06);
-\draw[->,thick,cC!80!black] (3,0.75) node[above] {$W_s=\thn{1}{\ThWs}$ W/m} -- (3,0.06);
-\node[anchor=south,font=\footnotesize] at (7.5,0.45) {layer: $\frac{\rho}{2\pi}\ln\frac{r_2}{r_1}$};
-\foreach \x/\l/\d in {1.5/{XLPE + semicons}/{\thn{1}{\ThDone} K}, 4.5/{filler + PE}/{\thn{1}{\ThDthree} K}, 7.5/{soil}/{\alert{$\approx$\thn{0}{\ThDsoil} K}}}
+\draw[->,thick,cB] (0,0.75) node[above] {$W_c$} -- (0,0.06);
+\draw[->,thick,cC!80!black] (3,0.75) node[above] {$W_s$ (screen)} -- (3,0.06);
+\node[anchor=south,font=\footnotesize] at (7.5,0.45) {layer: $\frac{\rho}{2\pi}\ln\frac{r_2}{r_1}$, $\rho=3.5$ K\,m/W};
+\foreach \x/\l/\d in {1.5/{XLPE + semicons}/{\thn{1}{\ThDone} K}, 4.5/{filler + PE}/{\thn{1}{\ThDthree} K}, 7.5/{soil (rest)}/{\alert{$\approx$\thn{0}{\ThDsoil} K}}}
   {\node[below=2pt,align=center] at (\x,-0.15) {\l\\ \textbf{\d}};}
-\end{tikzpicture}\\[14pt]
-{\large Hot spot \alert{\Tcnl\,$^\circ$C}\ \ {\normalsize(limit 90\,$^\circ$C)}\qquad Soil: \alert{$\approx$\thn{0}{\ThDsoil} of \thn{1}{\ThRise} K}}\\[10pt]
-{\footnotesize Checks: surface +\dTsurf\ K\ \ $\cdot$\ \ mesh \dTcCoarse\,/\,\dTcFine\ K\ \ $\cdot$\ \ domain $\times$2: \dTcDom\ K}
+\end{tikzpicture}\par\raggedright
+\begin{itemize}\small
+\item Hot spot \alert{\Tclin\,$^\circ$C} in the lower cables B, C (A: $-$\dTcAlowLin\ K): \dTcMarginLin\ K below the XLPE limit of 90\,$^\circ$C
+\item \alert{The soil, not the insulation, limits the rating}: $\approx$\thn{0}{\ThDsoil} of the \thn{1}{\ThRise} K rise
+\item Ground surface max.\ \Tslin\,$^\circ$C (+\dTsurfLin\ K); surface fixed at 15\,$^\circ$C: \Tcliniso\,$^\circ$C
+\item Converged: coarse mesh \dTcCoarseLin\ K, fine \dTcFineLin\ K, domain 20 $\rightarrow$ 40 m \dTcDomLin\ K
+\end{itemize}
 \end{columns}
 \note{\textbf{[1:05 \,|\, clock 9:35]}\par\medskip
-\cue{map} At the rated 350 A the hottest point is \Tcnl\,$^\circ$C, in the two lower cables; the top one is a bit
-cooler because it is closer to the surface. That is \thn{1}{\ThExcess} K above the 90\,$^\circ$C limit. Given how uncertain
-the soil and surface data are, the cable is exactly at its thermal limit, which is what a rating means.\par\smallskip
-\cue{network} More interesting is where those \thn{0}{\ThRise} kelvin go. Follow the heat of one cable outward.
+\cue{map, first bullet} At the rated 350 A, with the conductivity at 20 degrees, the hottest point is \Tclin\,$^\circ$C, in the two
+lower cables; the top one is a bit cooler because it is closer to the surface. That is \dTcMarginLin\ K below the
+90\,$^\circ$C limit, so on this model the cable looks comfortably safe. We will check that on the next slide.\par\smallskip
+\cue{network, second bullet} More interesting is where those \thn{0}{\ThRise} kelvin go. Follow the heat of one cable outward.
 The conductor loss first crosses the insulation, which costs \thn{0}{\ThDone} K. The screen adds a small loss of its
 own, and the outer layers cost another \thn{0}{\ThDthree} K. Everything else, about \thn{0}{\ThDsoil} K, is in the
 soil. So the soil limits the rating, not the insulation.\par\smallskip
-\cue{bottom line} Two quick checks: the ground above the cables warms by only \dTsurf\ K, and a finer mesh or a
+\cue{last two bullets} Two quick checks: the ground above the cables warms by only \dTsurfLin\ K, and a finer mesh or a
 twice larger domain moves the hot spot by less than one kelvin.}
 \end{frame}
 
 \begin{frame}{Validation: IEC 60287 and the NKT rating \q{Q4.6}}
-\begin{columns}[c]
-\column{0.4\textwidth}\small
+\begin{columns}[T]
+\column{0.42\textwidth}\small
 \[\theta_c-15=W_c\left[T_1+(1+\lambda_1)(T_3+T_4)\right]\]
-\centering{\footnotesize\begin{tabular}{@{}lr@{}}\toprule
-IEC resistances & [K\,m/W]\\\midrule
-$T_1$ insulation & \IecTone\\
-$T_3$ sheath & \IecTthree\\
-$T_4$ soil, trefoil formula & \IecTfour\\\midrule
-screen loss factor $\lambda_1$ & \IecLamHot\,\%\\\bottomrule
-\end{tabular}}
-\column{0.6\textwidth}\centering
+\begin{itemize}\small
+\item Same network, all resistances from IEC [K\,m/W]: $T_1$ = \IecTone, $T_3$ = \IecTthree
+\item Soil $T_4$ = \IecTfour: IEC trefoil formula (Kennelly, isothermal surface)
+\item $W_c=I^2R_{AC}(\theta_c)$: \alert{IEC takes $R_{AC}$ at the conductor temperature}, iterated
+\end{itemize}
+\column{0.58\textwidth}\small
 {\footnotesize\begin{tabular}{@{}lrr@{}}\toprule
  & $\theta_c$ at 350 A [$^\circ$C] & ampacity [A]\\\midrule
 NKT datasheet & 90 & 350\\
 IEC 60287 (surface at 15\,$^\circ$C) & \IecTheta & \IecAmp\\
-FE, surface at 15\,$^\circ$C & \Tcnliso & --\\
-FE, convection $h=10$ & \alert{\Tcnl} & \alert{\Amptrefoil}\\\bottomrule
-\end{tabular}}\\[12pt]
-{\footnotesize FE slightly hotter:\\ convective surface\ $\cdot$\ 2D heat flow\ $\cdot$\ screen eddy losses\ $\cdot$\ gap}
+FE linear, surface at 15\,$^\circ$C & \Tcliniso & --\\
+FE linear, convection $h=10$ & \alert{\Tclin} & \alert{\AmpLin}\\\bottomrule
+\end{tabular}}\\[4pt]
+\begin{itemize}\small
+\item \alert{Linear FE \dTcIecLin\ K too cold}: $\sigma$ at 20\,$^\circ$C; IEC losses at \IecTheta\,$^\circ$C: \IecPtHot\ vs \Ptlin\ W/m (\dPtIecLin\,\%)
+\item FE rise $\times$ IEC losses: $15+(\Tclin-15)\frac{\IecPtHot}{\Ptlin}=\TcLinIecLoss\,^\circ$C $\approx$ IEC
+\item Rest: convective surface (\dTcIsoLin\ K), 2D vs empirical $T_4$, screen eddy losses ($\lambda_1$ \thn{1}{\ThFeLam} vs \IecLam\,\% at 20\,$^\circ$C), gap; $h$ = 5--20: \Tclinhfive--\Tclinhtwenty\,$^\circ$C
+\end{itemize}
 \end{columns}
 \note{\textbf{[1:05 \,|\, clock 10:40]}\par\medskip
-\cue{formula} To check these temperatures we use the standard rating method, IEC 60287. It is exactly the network
-of the previous slide. The only difference is the soil: IEC uses an empirical formula for a trefoil, based on
-Kennelly's image method, which assumes the ground surface stays at 15 degrees. The resistances depend on temperature, so
-the calculation is iterated.\par\smallskip
+\cue{formula, left bullets} To check these temperatures we use the standard rating method, IEC 60287. It is exactly the network
+of the previous slide. The soil uses an empirical formula for a trefoil, based on Kennelly's image method, which
+assumes the ground surface stays at 15 degrees. And the key point: IEC takes the conductor resistance at the
+conductor temperature, so the calculation is iterated.\par\smallskip
 \cue{table} With our data, IEC gives \IecTheta\,$^\circ$C at 350 A, or \IecAmp\ A at 90\,$^\circ$C, so the datasheet
-rating is consistent with our inputs. Our FE gives \Tcnliso\ degrees with the same surface, \Tcnl\ with convection.
-Searching the current that gives 90 degrees, the FE finds \Amptrefoil\ A: \dNkttrefoil\,\% from NKT.\par\smallskip
-\cue{bottom line} The FE runs slightly hotter: the surface is not perfectly cooled, the heat flow is truly 2D, our
-screens include eddy losses, and there is the gap. That is all within the uncertainty of $h$ alone.}
+rating is consistent with our inputs. Our linear model gives only \Tclin\ degrees, and would allow \AmpLin\ A. So no:
+the linear model does not predict the admissible temperature.\par\smallskip
+\cue{bullets right} Why? The linear model keeps the conductivity at 20 degrees. At \IecTheta\ degrees, IEC's losses are
+\IecPtHot\ instead of \Ptlin\ watts per metre. If we scale our temperature rise with the IEC losses, we get \TcLinIecLoss\ degrees, close to IEC.
+The rest is the convective surface, the 2D soil, our screen eddy losses and the gap. So the conductivity must follow
+the temperature.}
 \end{frame}
 
 \begin{frame}{Temperature-dependent conductivity \q{Q4.7--Q4.9}}
 \begin{columns}[T]
-\column{0.48\textwidth}\centering
-{\footnotesize magnetic $\rightarrow$ losses $\rightarrow$ thermal $\rightarrow$ $\sigma(T)$ $\rightarrow$ repeat}\\[2pt]
-\plot{\linewidth}{4.2cm}{nl_history}
-\column{0.52\textwidth}\centering
+\column{0.48\textwidth}
+{\scriptsize\textbf{Loop:} magnetic solve $\rightarrow$ losses $p$ $\rightarrow$ thermal solve $\rightarrow$ $\sigma(T)=\sigma_{20}/(1+\alpha(T-20))$ $\rightarrow$ repeat; pass 1 (20\,$^\circ$C) = linear model}\\[2pt]
+\plot{\linewidth}{3.9cm}{nl_history}\\
+{\scriptsize Stop at $\|T_k-T_{k-1}\|_2/\|T_k\|_2<10^{-6}$: \Nitnl\ iterations on every mesh; the change shrinks by \ConvRate\ per iteration}
+\column{0.52\textwidth}\small
 {\footnotesize\begin{tabular}{@{}lrrr@{}}\toprule
 At 350 A & linear & $\sigma(T)$ & change\\\midrule
 $P$ total [kW/km] & \Ptlin & \Ptnl & \dPtNL\,\%\\
@@ -465,54 +486,65 @@ $L$ [mH/km] & \Llin & \Lnl & \dLNL\,\%\\
 $|\hat B|_{\max}$ [mT] & \BmaxLin & \BmaxNL & \dBNL\,\%\\
 $|\hat J|_{\max}$ [A/mm$^2$] & \JmaxLin & \JmaxNL & \dJNL\,\%\\
 $T_{\max}$ [$^\circ$C] & \Tclin & \Tcnl & \dTcNL\ K\\\bottomrule
-\end{tabular}}\\[14pt]
-{\large Linear model: \alert{\AmpLin\ A} instead of \Amptrefoil\ A}\\[2pt]
-{\small\alert{not conservative}}
+\end{tabular}}\\[2pt]
+\begin{itemize}\footnotesize
+\item Hotter Al more resistive, current imposed: losses \dPtNL\,\%
+\item Screen loss \emph{falls}: more resistive screen, less current
+\item $\mathbf B$, $L$ barely change; peak $J$ \dJNL\,\% (less crowding)
+\item \alert{Linear not conservative}: $T-15\propto I^2$ gives \alert{\AmpLin\ A} instead of \Amptrefoil\ A
+\item $\sigma(T)$ matches IEC: \Tcnl\ vs \IecTheta\,$^\circ$C; ampacity \Amptrefoil\ vs \IecAmp\ A (secant on $I^2$)
+\end{itemize}
 \end{columns}
 \note{\textbf{[1:00 \,|\, clock 11:40]}\par\medskip
-\cue{loop} All these results already use a temperature-dependent conductivity. How much does that matter? The coupling is a simple
+\cue{top left} So now we let the conductivity follow the temperature. The coupling is a simple
 loop: magnetic solution, losses, temperature, new conductivity, and again. The first pass uses 20 degrees, so it is
 exactly the linear model.\par\smallskip
 \cue{plot} It converges in \Nitnl\ iterations on all three meshes; each one shrinks the change by about \ConvRate.
 That stays far below one, so there is no thermal runaway.\par\smallskip
-\cue{table} And the effect is large. Hot aluminium is about \RhoHot\,\% more resistive, and the current is imposed,
+\cue{table, first three bullets} And the effect is large. Hot aluminium is about \RhoHot\,\% more resistive, and the current is imposed,
 so the losses rise by a quarter and the hot spot by \thn{0}{\ThNLrise} K. The screen loss even drops: a more
 resistive screen carries less induced current. The magnetic field hardly changes.\par\smallskip
-\cue{bottom right} So a linear model would rate this cable at \AmpLin\ instead of \Amptrefoil\ A. It is not conservative.}
+\cue{last two bullets} So a linear model would rate this cable at \AmpLin\ instead of \Amptrefoil\ A. It is not conservative.
+With the coupled model we now get \Tcnl\ degrees against IEC's \IecTheta, and an ampacity of \Amptrefoil\ A against \IecAmp:
+this is the validation the linear model could not give.}
 \end{frame}
 
 % ============================================================ 5. ARRANGEMENT
 \section{5\quad Additional investigation}
 
 \begin{frame}{Additional investigation: arrangement and bonding \q{Section 5}}
-\centering\wfig{arrangement_sketch}{1.8cm}\par\medskip\raggedright
+\centering\wfig{arrangement_sketch}{1.6cm}\\[1pt]
+{\scriptsize Six NKT-rated cases: 3 arrangements $\times$ 2 bondings; each with the coupled $\sigma(T)$ model and ampacity search of Section 4}\par\raggedright\vspace{2pt}
 \begin{columns}[T]
 \column{0.48\textwidth}
-\plot{\linewidth}{3.4cm}{arrangement}
-\column{0.52\textwidth}\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\plot{\linewidth}{3.2cm}{arrangement}
+\column{0.52\textwidth}\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrr@{}}\toprule
 At 350 A & $P_s$ [kW/km] & $L$ [mH/km] & $T_{\max}$ [$^\circ$C]\\\midrule
 trefoil, both ends & \Pstrefoil & \Ltrefoil & \Tctrefoil\\
 trefoil, single point & \Pstrefoilsp & \Ltrefoilsp & \Tctrefoilsp\\
 flat, both ends & \Psflat & \Lflat & \Tcflat\\
 flat, single point & \Psflatsp & \Lflatsp & \Tcflatsp\\
-flat +70 mm, both ends & \alert{\Psflatsev} & \Lflatsev & \Tcflatsev\\
+flat +70 mm, both ends & \Psflatsev & \Lflatsev & \Tcflatsev\\
 flat +70 mm, single point & \Psflatsevsp & \Lflatsevsp & \Tcflatsevsp\\\bottomrule
-\end{tabular}\\[10pt]
-{\normalsize Spaced + single point: \alert{\Ampflatsevsp\ A}}\\[1pt]
-{\footnotesize all six within \dNktMin\ to \dNktMax\,\% of NKT}
+\end{tabular}\\[2pt]
+\begin{itemize}\footnotesize
+\item All six FE ampacities within \dNktMin\ to \dNktMax\,\% of NKT
+\item Spaced, both ends: larger screen loops, $P_s$ \Pstrefoil\ $\rightarrow$ \Psflatsev\ kW/km eats the gain
+\item Single point keeps it: \alert{\Ampflatsevsp\ A} (NKT 380)
+\end{itemize}
 \end{columns}
 \note{\textbf{[1:10 \,|\, clock 12:50]}\par\medskip
 \cue{sketch} For the additional investigation we asked a design question: which arrangement is best? We compared a
 touching trefoil, a touching flat formation, and a flat formation with 70 mm between the cables, each with the
 screens bonded at both ends or at a single point. NKT rates all six, so each can be validated. Every case runs the
 coupled model and the same ampacity search.\par\smallskip
-\cue{plot} All six FE ampacities lie within a few percent of NKT, and the trends match: touching trefoil and
+\cue{plot, first bullet} All six FE ampacities lie within a few percent of NKT, and the trends match: touching trefoil and
 touching flat are equivalent.\par\smallskip
-\cue{table} The interesting case is spacing. Spacing reduces how much the cables heat each other. But with both
+\cue{table, second bullet} The interesting case is spacing. Spacing reduces how much the cables heat each other. But with both
 ends bonded, the screen loops get larger, more voltage is induced, and the screen loss grows from \Pstrefoil\ to
 \Psflatsev\ kW/km. That eats most of the gain.\par\smallskip
-\cue{bottom right} With single-point bonding there is no circulating current, so the full gain remains:
+\cue{last bullet} With single-point bonding there is no circulating current, so the full gain remains:
 \Ampflatsevsp\ A, the best of all six.}
 \end{frame}
 
@@ -656,9 +688,9 @@ displacement current density drops to about $\AnaVoidFactor/2.5\approx\AnaJdVoid
 \qslidewide{Q4.1 Equations and heat source}{\QuestionFourOne}{\AnsFourOne}{\wfig{coupling}{4.4cm}}
 \qslidewide{Q4.2 Thermal domain and boundary conditions}{\QuestionFourTwo}{\AnsFourTwo}{\wfig{domain}{2.95cm}}
 \qslidewide{Q4.3 Ambient, mesh and domain size}{\QuestionFourThree}{\AnsFourThree}{\adjustbox{max width=0.85\linewidth,max height=3.8cm}{\input{../Reports/sources/figures/tmax_study.tex}}}
-\qslide{Q4.4 Temperature in the cable}{\QuestionFourFour}{\AnsFourFour}{\map{0.85\linewidth}{t_cables_nl}\\[-1pt]\cbTc{0.7\linewidth}\\[-1pt]{\scriptsize $T$ [$^\circ$C]}}
+\qslide{Q4.4 Temperature in the cable}{\QuestionFourFour}{\AnsFourFour}{\map{0.85\linewidth}{t_cables_lin}\\[-1pt]\cbTc{0.7\linewidth}\\[-1pt]{\scriptsize $T$ [$^\circ$C]}}
 \qslidewide{Q4.5 Temperature around the cable and at the surface}{\QuestionFourFive}{\AnsFourFive}{%
-  \begin{minipage}[c]{0.3\linewidth}\centering\map{0.7\linewidth}{t_soil_nl}\\[-1pt]\cbTs{0.85\linewidth}\\[-1pt]{\scriptsize $T$ [$^\circ$C] in the soil, surface on top}\end{minipage}\hfill
+  \begin{minipage}[c]{0.3\linewidth}\centering\map{0.7\linewidth}{t_soil_lin}\\[-1pt]\cbTs{0.85\linewidth}\\[-1pt]{\scriptsize $T$ [$^\circ$C] in the soil (linear), surface on top}\end{minipage}\hfill
   \begin{minipage}[c]{0.66\linewidth}\centering\plot{\linewidth}{3.6cm}{surface_profile}\end{minipage}}
 \qslide{Q4.6 Validation vs IEC 60287}{\QuestionFourSix}{\AnsFourSix}{\plot{\linewidth}{4.6cm}{tc_compare}}
 \qslide{Q4.7 Convergence of the nonlinear coupling}{\QuestionFourSeven}{\AnsFourSeven}{\plot{\linewidth}{4.8cm}{nl_history}}

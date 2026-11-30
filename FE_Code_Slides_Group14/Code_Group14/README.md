@@ -46,7 +46,7 @@ for the GetDP executable, select `getdp` (`getdp.exe` on Windows) of the ONELAB 
 |---|---|---|
 | Mesh size and quality (Q1.2) | 1 | terminal: `gmsh meshes/gap.msh mesh_quality.geo -nopopup -parse_and_exit` (below) |
 | Electric baseline (Q2.1–Q2.7) | 2 (`Electrodynamics_cable`) | defaults |
-| Mesh convergence (Q2.3, Q3.5, Q4.3) | 2, 3, 4 | Mesh > Mesh factor = 2, 1, 0.5 |
+| Mesh convergence (Q2.3, Q3.5, Q4.3, Q4.7) | 2, 3, 4 | Mesh > Mesh factor = 2, 1, 0.5 (4: linear and σ(T)) |
 | Touching trefoil (Q1.2, Q2.2, Q3.4) | 2, 3 | Geometry > Jacket gap = 0 |
 | Air void (Q2.5) | 2 | Geometry > Insulation defect = Air void (and Mesh factor 0.5 for the fine run) |
 | 9 mm XLPE (Q2.8) | 2 | Geometry > XLPE thickness = 0.009 |
@@ -56,10 +56,10 @@ for the GetDP executable, select `getdp` (`getdp.exe` on Windows) of the ONELAB 
 | Stranded conductor (Q3.2) | 3 | Magnetic > Conductor model = Stranded (also at 500 Hz) |
 | Single-point bonding (Q3.3, Q3.10, Q3.11) | 3 | Magnetic > Screen bonding = Single point |
 | Thermal, linear (Q4.1–Q4.6) | 4 (`MagnetoThermal`) | Thermal > Conductivity model = Linear |
-| Thermal, σ(T) (Q4.4–Q4.9) | 4 (`MagnetoThermal`) | defaults |
+| Thermal, σ(T) (Q4.7–Q4.9) | 4 (`MagnetoThermal`) | defaults |
 | Isothermal ground surface (Q4.5, Q4.6) | 4 | Thermal > Ground surface condition = Isothermal (linear and σ(T)) |
-| Heat transfer coefficient (Q4.2) | 4 | Thermal > Surface heat transfer coefficient = 5, 20 |
-| Thermal domain size (Q4.3) | 4 | Thermal > half-width and depth = 10, 40 |
+| Heat transfer coefficient (Q4.5, Q4.6) | 4 | Thermal > Surface heat transfer coefficient = 5, 20 (linear and σ(T)) |
+| Thermal domain size (Q4.3) | 4 | Thermal > half-width and depth = 10, 40 (linear and σ(T)) |
 | Arrangement × bonding, ampacity (Section 5) | 5 (`Ampacity`) | Geometry > Formation = Trefoil / Flat; Jacket gap = 0.5 / 70 (flat); Magnetic > Screen bonding |
 
 ## Exact commands (terminal)
@@ -105,10 +105,10 @@ Example, the magnetic baseline: mesh `gap` with no options, then in `3-Magnetoqu
 |---|---|---|
 | 2, `Electrodynamics_cable` | `gap`: gap · `touching`: touching · `coarse`: coarse · `fine`: fine · `defect`: defect · `defect-fine`: defect-fine · `thick`: thick · `f5`, `f500`, `f5000`: gap, `-setnumber Freq 5` (500, 5000) | Q2.1–Q2.8 |
 | 3, `Magnetodynamics_cable` | `base`: gap · `stranded`: gap, `-setnumber Flag_Conductor 1` · `stranded-f500`: same + `-setnumber Freq 500` · `single`: gap, `-setnumber Flag_Bonding 1` · `touching`: touching · `coarse`: coarse · `fine`: fine · `box06`: box06 · `f0.01`, `f5`, `f500`: gap, `-setnumber Freq 0.01` (5, 500) | Q3.1–Q3.11 |
-| 4, `MagnetoThermal` | `lin`: gap, `-setnumber Flag_NL 0` · `nl`: gap · `lin-iso`: gap, `-setnumber Flag_NL 0 -setnumber Flag_SurfaceBC 1` · `nl-iso`: gap, `-setnumber Flag_SurfaceBC 1` · `nl-h5`, `nl-h20`: gap, `-setnumber hConv 5` (20) · `nl-coarse`: coarse · `nl-fine`: fine · `nl-dom10`: dom10 · `nl-dom40`: dom40 | Q4.1–Q4.9 |
+| 4, `MagnetoThermal` | `lin`: gap, `-setnumber Flag_NL 0` · `nl`: gap · `lin-iso`: gap, `-setnumber Flag_NL 0 -setnumber Flag_SurfaceBC 1` · `nl-iso`: gap, `-setnumber Flag_SurfaceBC 1` · `lin-h5`, `lin-h20`: gap, `-setnumber Flag_NL 0 -setnumber hConv 5` (20) · `lin-coarse`: coarse, `-setnumber Flag_NL 0` · `lin-fine`: fine, `-setnumber Flag_NL 0` · `lin-dom10`: dom10, `-setnumber Flag_NL 0` · `lin-dom40`: dom40, `-setnumber Flag_NL 0` · `nl-h5`, `nl-h20`: gap, `-setnumber hConv 5` (20) · `nl-coarse`: coarse · `nl-fine`: fine · `nl-dom10`: dom10 · `nl-dom40`: dom40 | Q4.1–Q4.9 |
 | 5, `Ampacity` | `trefoil`: gap · `trefoil-sp`: gap, `-setnumber Flag_Bonding 1` · `flat`: flat · `flat-sp`: flat, `-setnumber Flag_Bonding 1` · `flat70`: flat70 · `flat70-sp`: flat70, `-setnumber Flag_Bonding 1` | Section 5 |
 
-All 12 meshes and 37 cases take about 25 minutes on a laptop.
+All 12 meshes and 43 cases take about 25 minutes on a laptop.
 
 ## Where the results appear
 

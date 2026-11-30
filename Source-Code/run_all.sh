@@ -67,16 +67,22 @@ M fine fine -setnumber MeshFactor 0.5                  # Q3.5
 M box06 box06 -setnumber OuterBox 0.6                  # Q3.1, Q3.5
 for f in 0.01 5 500; do M f$f gap -setnumber Freq $f; done   # Q3.9 (DC), Q3.10
 
-# ---- Section 4: coupled magnetothermal ---------------------------------------------------------
+# ---- Section 4: lin = sigma at 20 C (Q4.1-Q4.6); nl = sigma(T) (Q4.7-Q4.9) ------------------
 T lin gap -setnumber Flag_NL 0                         # Q4.1-Q4.6 (linear)
 T nl gap                                               # Q4.7-Q4.9 (sigma(T))
 T lin-iso gap -setnumber Flag_NL 0 -setnumber Flag_SurfaceBC 1   # Q4.5
 T nl-iso gap -setnumber Flag_SurfaceBC 1               # Q4.5, Q4.6
-T nl-h5 gap -setnumber hConv 5                         # Q4.2 sensitivity
+T lin-h5 gap -setnumber Flag_NL 0 -setnumber hConv 5   # Q4.5, Q4.6 (h)
+T lin-h20 gap -setnumber Flag_NL 0 -setnumber hConv 20
+T lin-coarse coarse -setnumber Flag_NL 0 -setnumber MeshFactor 2   # Q4.3 (mesh)
+T lin-fine fine -setnumber Flag_NL 0 -setnumber MeshFactor 0.5
+T lin-dom10 dom10 -setnumber Flag_NL 0 -setnumber ThermalHalfWidth 10 -setnumber ThermalDepth 10   # Q4.3 (domain)
+T lin-dom40 dom40 -setnumber Flag_NL 0 -setnumber ThermalHalfWidth 40 -setnumber ThermalDepth 40
+T nl-h5 gap -setnumber hConv 5                         # sigma(T): h, mesh (Q4.7), domain
 T nl-h20 gap -setnumber hConv 20
-T nl-coarse coarse -setnumber MeshFactor 2             # Q4.3, Q4.7 (mesh)
+T nl-coarse coarse -setnumber MeshFactor 2
 T nl-fine fine -setnumber MeshFactor 0.5
-T nl-dom10 dom10 -setnumber ThermalHalfWidth 10 -setnumber ThermalDepth 10   # Q4.3 (domain)
+T nl-dom10 dom10 -setnumber ThermalHalfWidth 10 -setnumber ThermalDepth 10
 T nl-dom40 dom40 -setnumber ThermalHalfWidth 40 -setnumber ThermalDepth 40
 
 # ---- Section 5: arrangement x bonding: values at 350 A and the FE ampacity (90 C) -------------
