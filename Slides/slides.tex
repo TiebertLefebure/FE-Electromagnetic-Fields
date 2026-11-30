@@ -360,120 +360,139 @@ currents in the rings. Screen current \Isbase\ A against IEC \IecIs.
 % ============================================================ 4. THERMAL
 \section{4\quad Magneto-thermal analysis}
 
-\begin{frame}{Coupled magneto-thermal model \q{Q4.1, Q4.2}}
-\begin{columns}[T]
-\column{0.5\textwidth}\small
-\[-\nabla\cdot(\kappa\nabla T)=p=\tfrac12\sigma(T)|j\omega\hat{\mathbf a}+\hat{\mathbf u}_r|^2\]
-\begin{itemize}\small
-\item Heat source $p$: time-averaged Joule loss of the magnetic solution (real)
-\item Ground surface 1 m up: $-\kappa\,\partial_nT=h(T-15)$, $h$ = 10 W/(m$^2$K)
-\item Sides at $\pm$20 m: $\partial_nT=0$; bottom 20 m deep: $T=15\,^\circ$C
-\item Heat spreads much further than $\mathbf B$ ($\ln r$ vs $1/r^2$): domain $\gg$ magnetic box
-\item One mesh: the magnetic box is part of the soil domain, no interpolation
-\end{itemize}
-\column{0.5\textwidth}\centering
-\includegraphics[width=\linewidth,trim=280 438 280 438,clip]{figures/mesh_domain_edges.png}\\
-{\scriptsize thermal mesh, 40 m $\times$ 20 m: fine near the cables (dark spot at the top), coarse far away}
-\end{columns}
-\note{\textbf{[0:55 \,|\, clock 8:35]}\quad\emph{Speaker 3 takes over.}\par\smallskip
-\textbf{Message:} the losses of the magnetic model are the heat source of a thermal model in the soil.
-\begin{itemize}
-\item \textbf{Equation.} Steady heat conduction. The source $p$ is the Joule loss averaged over one period, so it is a real number and the thermal problem is an ordinary real problem.
-\item \textbf{Boundaries.} The ground surface, 1 m above the cables, gives heat to the air by convection with $h=10$ W/(m$^2$K). The sides at 20 m let no heat through; the bottom, 20 m deep, stays at 15\,$^\circ$C.
-\item \textbf{Why so large.} The magnetic fields of the three balanced currents cancel far away, so a 0.6 m box was enough. Heat does not cancel: all three cables heat the soil, the temperature decays only like $\ln r$, and the heat has to reach the surface. \QsFrac\,\% of it leaves there.
-\item \textbf{One mesh.} The magnetic box is part of the thermal mesh, so the losses go to the heat equation without interpolation.
-\end{itemize}
-\emph{If asked:} $h=10$ is about 2 from natural convection, \Hrad\ from radiation, the rest from wind. \TDofsnl\ thermal unknowns.}
-\end{frame}
+% Thermal network of one cable (slides 11-12): layer drops from the FE losses (values.tex), as in Q4.4.
+\pgfmathsetmacro\ThWc{\Pcnl/3}\pgfmathsetmacro\ThWs{\Psnl/3}
+\pgfmathsetmacro\ThRise{\Tcnl-15}\pgfmathsetmacro\ThDone{\ThWc*\IecTone}
+\pgfmathsetmacro\ThDthree{(\ThWc+\ThWs)*\IecTthree}\pgfmathsetmacro\ThDsoil{\ThRise-\ThDone-\ThDthree}
+\pgfmathsetmacro\ThFeLam{100*\Psnl/\Pcnl}
+\newcommand{\thn}[2]{\pgfmathprintnumber[fixed,fixed zerofill,precision=#1]{#2}}
 
-\begin{frame}{Temperatures at 350 A \q{Q4.4, Q4.5}}
+\begin{frame}{Coupled magneto-thermal model \q{Q4.1, Q4.2}}
+\small
+\[-\nabla\cdot(\kappa\nabla T)=p,\qquad p=\tfrac12\,\sigma(T)\,|j\omega\hat{\mathbf a}+\hat{\mathbf u}_r|^2\]
+\centering\wfig{domain}{3.1cm}\par\raggedright
 \begin{columns}[T]
-\column{0.26\textwidth}\centering
-\map{0.6\linewidth}{t_cables_nl}\\[-1pt]\cbTc{0.75\linewidth}\\[-1pt]{\scriptsize $T$ in the cables [$^\circ$C]}\\[2pt]
-\map{0.6\linewidth}{t_soil_nl}\\[-1pt]\cbTs{0.75\linewidth}\\[-1pt]{\scriptsize $T$ in the soil [$^\circ$C]}
-\column{0.74\textwidth}\small
+\column{0.5\textwidth}
 \begin{itemize}\small
-\item Hot spot \alert{\Tcnl\,$^\circ$C} in the lower cables B and C (A: $-$\dTcAlow\ K); XLPE limit 90\,$^\circ$C
-\item Max.\ ground-surface temperature \Tsnl\,$^\circ$C, right above the cables
-\item Surface fixed at 15\,$^\circ$C instead of convection: \Tcnliso\,$^\circ$C (convection adds \dTcIso\ K)
+\item Heat source $p$: Joule loss of the magnetic solution, averaged over one period (real)
+\item Ground surface: $h=10$ W/(m$^2$K) $\approx$ 2 convection + \Hrad\ radiation + wind
 \end{itemize}
-\plot{0.9\linewidth}{3.8cm}{surface_profile}
+\column{0.5\textwidth}
+\begin{itemize}\small
+\item Heat does not cancel like $\mathbf B$ ($\ln r$ vs $1/r^2$): 40 m $\times$ 20 m; \QsFrac\,\% leaves through the surface
+\item One mesh: the EM box is part of the soil mesh, no interpolation
+\end{itemize}
 \end{columns}
-\note{\textbf{[0:55 \,|\, clock 9:30]}\par\smallskip
-\textbf{Message:} at the rated 350 A the conductor reaches \Tcnl\,$^\circ$C, just above the 90\,$^\circ$C limit of XLPE.
+\note{\textbf{[0:50 \,|\, clock 8:30]}\quad\emph{Speaker 3 takes over.}\par\smallskip
+\textbf{Message:} the magnetic losses heat the soil, and we solve that on the same mesh.
 \begin{itemize}
-\item \textbf{Hot spot.} It is in the two lower cables, B and C. The top cable is \dTcAlow\ K cooler because it is closer to the surface.
-\item \textbf{Where the temperature drops} (top map). The aluminium is almost uniform in temperature. Part of the drop is across the XLPE; most of it is across the soil (bottom map).
-\item \textbf{Ground surface} (plot). The warmest point is right above the cables, at \Tsnl\,$^\circ$C: only \dTsurf\ K above ambient. The three curves show the effect of $h$.
-\item \textbf{Surface condition.} If we fix the surface at 15\,$^\circ$C instead, the hot spot is \Tcnliso\,$^\circ$C. So the convection condition adds \dTcIso\ K.
+\item \textbf{Equation} (top). Steady heat conduction. The source is the Joule loss of the magnetic solution, averaged over one period, so it is real.
+\item \textbf{Domain} (figure). The heat leaves through the ground surface, 1 m above the cables, with $h=10$: about 2 from natural convection, \Hrad\ from radiation, plus wind. Sides insulated, bottom at 15\,$^\circ$C.
+\item \textbf{Why so large} (bottom right). Balanced magnetic fields cancel far away; heat does not, the temperature decays like $\ln r$. \QsFrac\,\% leaves through the surface.
+\item \textbf{One mesh.} The EM box is part of the soil mesh: no interpolation.
 \end{itemize}}
 \end{frame}
 
-\begin{frame}{Thermal: convergence, IEC 60287 and the NKT rating \q{Q4.3, Q4.6}}
+\begin{frame}{Temperatures at 350 A: the soil sets the limit \q{Q4.3--Q4.5}}
+\begin{columns}[T]
+\column{0.25\textwidth}\centering
+\map{0.82\linewidth}{t_cables_nl}\\[-1pt]\cbTc{0.9\linewidth}\\[-1pt]{\scriptsize $T$ in the cables [$^\circ$C]}
+\column{0.75\textwidth}\small
+{\footnotesize Thermal network of one cable, with the FE losses $W_c=\thn{1}{\ThWc}$ and $W_s=\thn{1}{\ThWs}$ W/m}\\[3pt]
+\centering\begin{tikzpicture}[font=\scriptsize,>=Stealth,x=0.8cm,res/.style={draw,thick,fill=white,minimum width=10mm,minimum height=3.6mm}]
+\draw[thick] (0,0) -- (9,0);
+\node[res] at (1.5,0) {$T_1$}; \node[res] at (4.5,0) {$T_3$}; \node[res] at (7.5,0) {soil};
+\foreach \p/\l/\w in {0/{$\theta_c$ \Tcnl\,$^\circ$C}/left, 3/{$\theta_s$}/{above right}, 6/{$\theta_e$}/above, 9/{15\,$^\circ$C}/right}
+  {\fill (\p,0) circle (1.4pt); \node[\w=2pt] at (\p,0) {\l};}
+\draw[->,thick,cB] (0,0.75) node[above] {$W_c$} -- (0,0.06);
+\draw[->,thick,cC!80!black] (3,0.75) node[above] {$W_s$ (screen)} -- (3,0.06);
+\node[anchor=south,font=\footnotesize] at (7.5,0.45) {layer: $\frac{\rho}{2\pi}\ln\frac{r_2}{r_1}$, $\rho=3.5$ K\,m/W};
+\foreach \x/\l/\d in {1.5/{XLPE + semicons}/{\thn{1}{\ThDone} K}, 4.5/{filler + PE}/{\thn{1}{\ThDthree} K}, 7.5/{soil (rest)}/{\alert{$\approx$\thn{0}{\ThDsoil} K}}}
+  {\node[below=2pt,align=center] at (\x,-0.15) {\l\\ \textbf{\d}};}
+\end{tikzpicture}\par\raggedright
+\begin{itemize}\small
+\item Hot spot \alert{\Tcnl\,$^\circ$C} in the lower cables B, C (A: $-$\dTcAlow\ K); XLPE limit 90\,$^\circ$C
+\item \alert{The soil, not the insulation, limits the rating}: $\approx$\thn{0}{\ThDsoil} of the \thn{1}{\ThRise} K rise
+\item Ground surface max.\ \Tsnl\,$^\circ$C (+\dTsurf\ K); surface fixed at 15\,$^\circ$C: \Tcnliso\,$^\circ$C
+\item Converged: coarse mesh \dTcCoarse\ K, fine \dTcFine\ K, domain 20 $\rightarrow$ 40 m \dTcDom\ K
+\end{itemize}
+\end{columns}
+\note{\textbf{[1:05 \,|\, clock 9:35]}\par\smallskip
+\textbf{Message:} at 350 A the cable runs at its thermal limit, and the soil sets that limit.
+\begin{itemize}
+\item \textbf{Hot spot} (map). \Tcnl\,$^\circ$C in the two lower cables; the top one is \dTcAlow\ K cooler, being closer to the surface. That is \dTcNkt\ K above the 90\,$^\circ$C limit: within our assumptions, the cable is at its limit, as NKT's rating implies.
+\item \textbf{Thermal network} (figure). Each layer is a cylindrical resistance $\frac{\rho}{2\pi}\ln\frac{r_2}{r_1}$. The conductor loss of \thn{1}{\ThWc} W/m crosses the insulation: \thn{1}{\ThDone} K. The screen adds \thn{1}{\ThWs} W/m; filler and sheath: \thn{1}{\ThDthree} K. The remaining \thn{0}{\ThDsoil} K is in the soil.
+\item \textbf{So the soil limits the rating}, not the insulation.
+\item \textbf{Ground surface.} It warms by only \dTsurf\ K. If we fix it at 15\,$^\circ$C, the hot spot is \Tcnliso\,$^\circ$C: convection adds \dTcIso\ K.
+\item \textbf{Converged.} Coarse mesh \dTcCoarse\ K, fine \dTcFine\ K, doubled domain \dTcDom\ K.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Validation: IEC 60287 and the NKT rating \q{Q4.6}}
 \begin{columns}[T]
 \column{0.42\textwidth}\small
-\[\Delta\theta=W_c\left[T_1+(1+\lambda_1)(T_3+T_4)\right]\]
+\[\theta_c-15=W_c\left[T_1+(1+\lambda_1)(T_3+T_4)\right]\]
 \begin{itemize}\small
-\item Thermal resistances [K\,m/W]: insulation $T_1$ = \IecTone, sheath $T_3$ = \IecTthree, soil $T_4$ = \IecTfour\ (trefoil formula)
-\item $R$, $y_s$, $y_p$, $\lambda_1$ at the conductor temperature $\theta$ (iterated)
-\item No dielectric loss (negligible for XLPE at 33 kV)
+\item Same network, all resistances from IEC [K\,m/W]: $T_1$ = \IecTone, $T_3$ = \IecTthree
+\item Soil $T_4$ = \IecTfour: IEC trefoil formula (Kennelly, isothermal surface)
+\item Screen loss $\lambda_1$ = \IecLamHot\,\%; $R_{AC}$ and $\lambda_1$ at the iterated temperature
 \end{itemize}
 \column{0.58\textwidth}\small
 {\footnotesize\begin{tabular}{@{}lrr@{}}\toprule
-At 350 A & $T_{\rm cond}$ [$^\circ$C] & ampacity [A]\\\midrule
+ & $\theta_c$ at 350 A [$^\circ$C] & ampacity [A]\\\midrule
 NKT datasheet & 90 & 350\\
 IEC 60287 (surface at 15\,$^\circ$C) & \IecTheta & \IecAmp\\
 FE, surface at 15\,$^\circ$C & \Tcnliso & --\\
-FE, convection $h=10$ & \Tcnl & \Amptrefoil\\\bottomrule
+FE, convection $h=10$ & \alert{\Tcnl} & \alert{\Amptrefoil}\\\bottomrule
 \end{tabular}}\\[4pt]
 \begin{itemize}\small
-\item Hot spot vs default: coarse mesh \dTcCoarse\ K, fine \dTcFine\ K, 40 m domain \dTcDom\ K
-\item FE ampacity: the current at which the hot spot reaches 90\,$^\circ$C (secant search on $I^2$, each step a coupled solve)
-\item FE reproduces the NKT rating within a few kelvin. Differences: convection at the surface (\dTcIso\ K), IEC trefoil formula vs 2D heat flow, screen eddy losses, 0.5 mm gap
+\item FE ampacity: losses $\times(I/350)^2$, secant on $I^2$ until 90\,$^\circ$C (each step a coupled solve): \dNkttrefoil\,\% from NKT
+\item FE slightly hotter: convective surface (\dTcIso\ K), 2D heat flow vs empirical formula, screen eddy losses ($\lambda_1$ \thn{1}{\ThFeLam} vs \IecLamHot\,\%), 0.5 mm gap
+\item Within the input uncertainty: $h$ = 5--20 gives \Tcnlhfive--\Tcnlhtwenty\,$^\circ$C; filler conductivity halved: +\dTfiller\ K
 \end{itemize}
 \end{columns}
-\note{\textbf{[1:10 \,|\, clock 10:40]}\par\smallskip
-\textbf{Message:} the model is converged, and it reproduces the NKT rating within a few kelvin.
+\note{\textbf{[1:05 \,|\, clock 10:40]}\par\smallskip
+\textbf{Message:} IEC and our FE model both confirm NKT's 350 A within a few kelvin.
 \begin{itemize}
-\item \textbf{Verification.} Hot spot versus the default: coarse mesh \dTcCoarse\ K, fine mesh \dTcFine\ K, domain doubled from 20 to 40 m \dTcDom\ K. Mesh and domain are adequate.
-\item \textbf{IEC 60287} (left). The conductor loss $W_c$ flows through thermal resistances in series: insulation $T_1$, sheath $T_3$, soil $T_4$ (trefoil formula, Kennelly's method for a semi-infinite soil); $\lambda_1$ adds the screen losses. Iterated with temperature. Result: \IecTheta\,$^\circ$C at 350 A, \IecAmp\ A at 90\,$^\circ$C, so IEC confirms the datasheet with our data.
-\item \textbf{FE ampacity.} GetDP repeats the coupled solve with the losses scaled by $(I/350)^2$, adjusting $I^2$ with a secant method until the hot spot is 90\,$^\circ$C: \Amptrefoil\ A, \dNkttrefoil\,\% from NKT.
-\item \textbf{Why the FE is slightly hotter.} Surface convection (\dTcIso\ K), real 2D heat flow versus IEC's empirical formula, screen eddy losses, the 0.5 mm gap. All inside the input uncertainty: $h$ from 5 to 20 gives \Tcnlhfive\ to \Tcnlhtwenty\,$^\circ$C; half the filler conductivity gives +\dTfiller\ K.
+\item \textbf{IEC formula} (left). The same network, all from IEC 60287. The soil resistance $T_4$ comes from IEC's trefoil formula: Kennelly's method, isothermal surface. $\lambda_1$ adds the screen loss; resistance and $\lambda_1$ depend on temperature, so we iterate.
+\item \textbf{Table.} IEC: \IecTheta\,$^\circ$C at 350 A, \IecAmp\ A at 90\,$^\circ$C, so it confirms the datasheet with our data. FE: \Tcnliso\,$^\circ$C with the same isothermal surface, \Tcnl\ with convection.
+\item \textbf{FE ampacity.} Losses scaled by $(I/350)^2$, secant on $I^2$ until 90\,$^\circ$C, each step a coupled solve: \Amptrefoil\ A, \dNkttrefoil\,\%.
+\item \textbf{Why slightly hotter.} Convection (\dTcIso\ K), real 2D heat flow, eddy currents in our screens ($\lambda_1$ \thn{1}{\ThFeLam} against \IecLamHot\,\%), the gap.
+\item \textbf{Within the uncertainty.} $h$ from 5 to 20: \Tcnlhfive\ to \Tcnlhtwenty\,$^\circ$C; half the filler conductivity: +\dTfiller\ K.
 \end{itemize}}
 \end{frame}
 
 \begin{frame}{Temperature-dependent conductivity \q{Q4.7--Q4.9}}
 \begin{columns}[T]
-\column{0.5\textwidth}
-\plot{\linewidth}{4.3cm}{nl_history}\\
-{\scriptsize Stop when $\|T_k-T_{k-1}\|_2/\|T_k\|_2<10^{-6}$ (all nodal temperatures): \Nitnl\ iterations on every mesh}
-\column{0.5\textwidth}\small
-\begin{tabular}{@{}lrrr@{}}\toprule
-& linear & $\sigma(T)$ & change\\\midrule
-$P$ total [kW/km] & \Ptlin & \Ptnl & \dPtNL\%\\
-$P$ screens [kW/km] & \Pslin & \Psnl & \dPsNL\%\\
-$R_{AC}$ [$\Omega$/km] & \Raclin & \Racnl & \dRacNL\%\\
-$L$ [mH/km] & \Llin & \Lnl & \dLNL\%\\
-$|\hat B|_{\max}$ [mT] & \BmaxLin & \BmaxNL & \dBNL\%\\
-$|\hat J|_{\max}$ [A/mm$^2$] & \JmaxLin & \JmaxNL & \dJNL\%\\
-$T_{\max}$ [$^\circ$C] & \Tclin & \Tcnl & \dTcNL\ K\\
-$T_{\rm surface}$ [$^\circ$C] & \Tslin & \Tsnl & \\\bottomrule
-\end{tabular}\\[0pt]
-\begin{itemize}\small
-\item Hotter Al: lower $\sigma$, so losses \dPtNL\,\%
-\item Screen loss \emph{drops}: more resistive screen, less current ($\lambda_1\approx X^2/(R_sR)$)
-\item \alert{Linear model not conservative}: \AmpLin\ A ($T-15\propto I^2$) instead of \Amptrefoil\ A
+\column{0.48\textwidth}
+{\scriptsize\textbf{Loop:} magnetic solve $\rightarrow$ losses $p$ $\rightarrow$ thermal solve $\rightarrow$ $\sigma(T)=\sigma_{20}/(1+\alpha(T-20))$ $\rightarrow$ repeat; pass 1 (20\,$^\circ$C) = linear model}\\[2pt]
+\plot{\linewidth}{3.9cm}{nl_history}\\
+{\scriptsize Stop at $\|T_k-T_{k-1}\|_2/\|T_k\|_2<10^{-6}$: \Nitnl\ iterations on every mesh; the change shrinks by \ConvRate\ per iteration}
+\column{0.52\textwidth}\small
+{\footnotesize\begin{tabular}{@{}lrrr@{}}\toprule
+At 350 A & linear & $\sigma(T)$ & change\\\midrule
+$P$ total [kW/km] & \Ptlin & \Ptnl & \dPtNL\,\%\\
+$R_{AC}$ [$\Omega$/km] & \Raclin & \Racnl & \dRacNL\,\%\\
+$P$ screens [kW/km] & \Pslin & \Psnl & \dPsNL\,\%\\
+$L$ [mH/km] & \Llin & \Lnl & \dLNL\,\%\\
+$|\hat B|_{\max}$ [mT] & \BmaxLin & \BmaxNL & \dBNL\,\%\\
+$|\hat J|_{\max}$ [A/mm$^2$] & \JmaxLin & \JmaxNL & \dJNL\,\%\\
+$T_{\max}$ [$^\circ$C] & \Tclin & \Tcnl & \dTcNL\ K\\\bottomrule
+\end{tabular}}\\[2pt]
+\begin{itemize}\footnotesize
+\item Hotter Al more resistive, current imposed: losses \dPtNL\,\%
+\item Screen loss \emph{falls}: more resistive screen, less current
+\item $\mathbf B$, $L$ barely change; peak $J$ \dJNL\,\% (less crowding)
+\item \alert{Linear not conservative}: $T-15\propto I^2$ gives \alert{\AmpLin\ A} instead of \Amptrefoil\ A
 \end{itemize}
 \end{columns}
 \note{\textbf{[1:00 \,|\, clock 11:40]}\par\smallskip
-\textbf{Message:} the hotter metal conducts worse, and ignoring this overrates the cable.
+\textbf{Message:} a hotter conductor is more resistive, and ignoring this overrates the cable.
 \begin{itemize}
-\item \textbf{The loop.} Solve the magnetic problem, compute the losses, solve the heat equation, update $\sigma(T)$ in the metals, repeat. The first pass, at 20\,$^\circ$C, is the linear model.
-\item \textbf{Convergence} (plot). Stop when the relative change of all nodal temperatures is below $10^{-6}$: \Nitnl\ iterations on every mesh. Each iteration shrinks the change by about \ConvRate, far below 1: no thermal runaway.
-\item \textbf{Effect} (table). Losses and $R_{AC}$ \dPtNL\,\%, hot spot \dTcNL\ K.
-\item \textbf{Screen loss falls} (\dPsNL\,\%): the hotter screen is more resistive and carries less current ($\lambda_1\approx X^2/(R_sR)$).
-\item \textbf{$B$ and $L$ barely change}: the currents are imposed. Peak $J$ \dJNL\,\% (less skin and proximity crowding).
-\item \textbf{Consequence.} The linear model is \textbf{not conservative}: it rates the cable at \AmpLin\ A instead of \Amptrefoil\ A.
+\item \textbf{Loop} (top left). Magnetic solve, losses, thermal solve, update $\sigma$, repeat. Pass 1, at 20\,$^\circ$C, is the linear model.
+\item \textbf{Convergence} (plot). Below $10^{-6}$ after \Nitnl\ iterations on all three meshes. The change shrinks by \ConvRate\ per iteration: far from thermal runaway.
+\item \textbf{Table.} The current is imposed, so a more resistive conductor dissipates more: losses and $R_{AC}$ \dPtNL\,\%, hot spot \dTcNL\ K. The screen loss falls: a more resistive screen carries less current. $B$ and $L$ barely move; peak $J$ drops a little as the current spreads.
+\item \textbf{Consequence.} With $\sigma$ at 20\,$^\circ$C, $T-15$ grows with $I^2$: \AmpLin\ A instead of \Amptrefoil\ A, so the cable would run above 90\,$^\circ$C. Not conservative.
 \end{itemize}}
 \end{frame}
 
@@ -481,36 +500,34 @@ $T_{\rm surface}$ [$^\circ$C] & \Tslin & \Tsnl & \\\bottomrule
 \section{5\quad Additional investigation}
 
 \begin{frame}{Additional investigation: arrangement and bonding \q{Section 5}}
+\centering\wfig{arrangement_sketch}{1.6cm}\\[1pt]
+{\scriptsize Six NKT-rated cases: 3 arrangements $\times$ 2 bondings; each with the coupled $\sigma(T)$ model and ampacity search of Section 4}\par\raggedright\vspace{2pt}
 \begin{columns}[T]
-\column{0.55\textwidth}
-\plot{\linewidth}{4.6cm}{arrangement}
-\column{0.45\textwidth}\scriptsize
+\column{0.48\textwidth}
+\plot{\linewidth}{3.2cm}{arrangement}
+\column{0.52\textwidth}\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrr@{}}\toprule
-350 A, $\sigma(T)$ & screen loss & $L$ & $T_{\max}$\\
- & [kW/km] & [mH/km] & [$^\circ$C]\\\midrule
+At 350 A & $P_s$ [kW/km] & $L$ [mH/km] & $T_{\max}$ [$^\circ$C]\\\midrule
 trefoil, both ends & \Pstrefoil & \Ltrefoil & \Tctrefoil\\
 trefoil, single point & \Pstrefoilsp & \Ltrefoilsp & \Tctrefoilsp\\
 flat, both ends & \Psflat & \Lflat & \Tcflat\\
 flat, single point & \Psflatsp & \Lflatsp & \Tcflatsp\\
 flat +70 mm, both ends & \Psflatsev & \Lflatsev & \Tcflatsev\\
 flat +70 mm, single point & \Psflatsevsp & \Lflatsevsp & \Tcflatsevsp\\\bottomrule
-\end{tabular}\\[4pt]
-\begin{itemize}\small
-\item Spacing cools; with both ends bonded, screen losses rise from \Pstrefoil\ to \Psflatsev\ kW/km and eat most of the gain
-\item Single-point bonding removes them: flat +70 mm carries \Ampflatsevsp\ A
+\end{tabular}\\[2pt]
+\begin{itemize}\footnotesize
 \item All six FE ampacities within \dNktMin\ to \dNktMax\,\% of NKT
+\item Spaced, both ends: larger screen loops, $P_s$ \Pstrefoil\ $\rightarrow$ \Psflatsev\ kW/km eats the gain
+\item Single point keeps it: \alert{\Ampflatsevsp\ A} (NKT 380)
 \end{itemize}
 \end{columns}
-\src{Topic: our own choice. Ampacity: as for the trefoil in Section 4, secant search on $I^2$ until $T_{\max}=90\,^\circ$C.}
 \note{\textbf{[1:10 \,|\, clock 12:50]}\par\smallskip
 \textbf{Message:} spacing the cables only pays off when the screen currents are removed.
 \begin{itemize}
-\item \textbf{Why this topic.} The topic was free. We chose arrangement and bonding because NKT rates six of these combinations, so every case can be validated.
-\item \textbf{Method.} Each case is the coupled $\sigma(T)$ model of Section 4 at 350 A, followed by the same ampacity search as for the trefoil.
-\item \textbf{Validation} (plot). All six FE ampacities lie within \dNktMin\ to \dNktMax\,\% of NKT, and the trends are the same.
-\item \textbf{Touching trefoil and touching flat} are equivalent: \Amptrefoil\ and \Ampflat\ A, NKT 350 for both.
-\item \textbf{Spacing by 70 mm, both ends bonded.} The cables heat each other less, but the screen loop gets larger. The screen loss rises from \Pstrefoil\ to \Psflatsev\ kW/km and eats most of the gain: \Ampflatsev\ A.
-\item \textbf{Spacing with single-point bonding.} No screen current, so the full gain remains: \Ampflatsevsp\ A, against NKT 380. This is the best case.
+\item \textbf{Cases} (sketch). Touching trefoil, touching flat, and flat with 70 mm between the cables, each with both ends or a single point bonded. NKT rates all six, so every case can be validated. Each runs the coupled model and the ampacity search of Section 4.
+\item \textbf{Validation} (plot). All six lie within \dNktMin\ to \dNktMax\,\% of NKT, with the same trends. Touching trefoil and touching flat are equivalent: \Amptrefoil\ and \Ampflat\ A, NKT 350 for both.
+\item \textbf{Spacing, both ends bonded} (table). The cables heat each other less, but the larger screen loops pick up more induced voltage. The screen loss rises from \Pstrefoil\ to \Psflatsev\ kW/km and eats most of the gain: \Ampflatsev\ A. The inductance rises too.
+\item \textbf{Spacing, single point.} No circulating current, so the full gain remains: \Ampflatsevsp\ A against NKT 380, the highest of all.
 \end{itemize}}
 \end{frame}
 
