@@ -375,15 +375,15 @@ currents in the rings. Screen current \Isbase\ A against IEC \IecIs.
 \includegraphics[width=\linewidth,trim=280 438 280 438,clip]{figures/mesh_domain_edges.png}\\
 {\scriptsize thermal mesh, 40 m $\times$ 20 m: fine near the cables (dark spot at the top), coarse far away}
 \end{columns}
-\note{\textbf{[0:55 \,|\, clock 8:35]}\par\smallskip 
+\note{\textbf{[0:55 \,|\, clock 8:35]}\quad\emph{Speaker 3 takes over.}\par\smallskip
+\textbf{Message:} the losses of the magnetic model are the heat source of a thermal model in the soil.
 \begin{itemize}
-\item Heat equation; the source is the time-averaged Joule loss of the complex solution, made real with \texttt{<a>[...]}.
-\item Ground surface: convection with $h=10$ (about 2 from natural convection, \Hrad\ from radiation, plus wind).
-Sides adiabatic, bottom at 15\,$^\circ$C at 20 m.
-\item Why so large: heat does not cancel like $\mathbf B$; it is a net line source decaying like $\ln r$, and its sink is the surface.
-\item One mesh, no interpolation (\TDofsnl\ thermal unknowns). \QsFrac\,\% of the heat leaves through the surface.
-\item The $\sigma(T)$ loop starts at 20\,$^\circ$C, so its first pass is the linear model.
-\end{itemize}}
+\item \textbf{Equation.} Steady heat conduction. The source $p$ is the Joule loss averaged over one period, so it is a real number and the thermal problem is an ordinary real problem.
+\item \textbf{Boundaries.} The ground surface, 1 m above the cables, gives heat to the air by convection with $h=10$ W/(m$^2$K). The sides at 20 m let no heat through; the bottom, 20 m deep, stays at 15\,$^\circ$C.
+\item \textbf{Why so large.} The magnetic fields of the three balanced currents cancel far away, so a 0.6 m box was enough. Heat does not cancel: all three cables heat the soil, the temperature decays only like $\ln r$, and the heat has to reach the surface. \QsFrac\,\% of it leaves there.
+\item \textbf{One mesh.} The magnetic box is part of the thermal mesh, so the losses go to the heat equation without interpolation.
+\end{itemize}
+\emph{If asked:} $h=10$ is about 2 from natural convection, \Hrad\ from radiation, the rest from wind. \TDofsnl\ thermal unknowns.}
 \end{frame}
 
 \begin{frame}{Temperatures at 350 A \q{Q4.4, Q4.5}}
@@ -399,14 +399,14 @@ Sides adiabatic, bottom at 15\,$^\circ$C at 20 m.
 \end{itemize}
 \plot{0.9\linewidth}{3.8cm}{surface_profile}
 \end{columns}
-\note{\textbf{[0:55 \,|\, clock 9:30]}\par\smallskip 
+\note{\textbf{[0:55 \,|\, clock 9:30]}\par\smallskip
+\textbf{Message:} at the rated 350 A the conductor reaches \Tcnl\,$^\circ$C, just above the 90\,$^\circ$C limit of XLPE.
 \begin{itemize}
-\item Hot spot \Tcnl\,$^\circ$C in the two lower cables; the top one is \dTcAlow\ K cooler because it is closer to the surface.
-\item The aluminium is isothermal; the temperature drops across the XLPE and mostly across the soil.
-\item The ground above the trefoil warms by \dTsurf\ K. With an isothermal surface the hot spot is \Tcnliso: convection adds \dTcIso\ K.
-The profile shows the sensitivity to $h$.
-\end{itemize}
-\emph{Possible handover to speaker 3.}}
+\item \textbf{Hot spot.} It is in the two lower cables, B and C. The top cable is \dTcAlow\ K cooler because it is closer to the surface.
+\item \textbf{Where the temperature drops} (top map). The aluminium is almost uniform in temperature. Part of the drop is across the XLPE; most of it is across the soil (bottom map).
+\item \textbf{Ground surface} (plot). The warmest point is right above the cables, at \Tsnl\,$^\circ$C: only \dTsurf\ K above ambient. The three curves show the effect of $h$.
+\item \textbf{Surface condition.} If we fix the surface at 15\,$^\circ$C instead, the hot spot is \Tcnliso\,$^\circ$C. So the convection condition adds \dTcIso\ K.
+\end{itemize}}
 \end{frame}
 
 \begin{frame}{Thermal: convergence, IEC 60287 and the NKT rating \q{Q4.3, Q4.6}}
@@ -432,14 +432,13 @@ FE, convection $h=10$ & \Tcnl & \Amptrefoil\\\bottomrule
 \item FE reproduces the NKT rating within a few kelvin. Differences: convection at the surface (\dTcIso\ K), IEC trefoil formula vs 2D heat flow, screen eddy losses, 0.5 mm gap
 \end{itemize}
 \end{columns}
-\note{\textbf{[1:10 \,|\, clock 10:40]}\par\smallskip 
+\note{\textbf{[1:10 \,|\, clock 10:40]}\par\smallskip
+\textbf{Message:} the model is converged, and it reproduces the NKT rating within a few kelvin.
 \begin{itemize}
-\item Verification: the hot spot moves by \dTcCoarse\ K on the coarse mesh, \dTcFine\ K on the fine one and \dTcDom\ K with a 40 m domain, so mesh and domain are adequate.
-\item IEC ladder: $T_1$, $T_3$, and the Kennelly-based trefoil formula for $T_4$; $R(\theta)$ and $\lambda_1$ iterated with temperature.
-\item IEC gives \IecTheta\,$^\circ$C at 350 A and \IecAmp\ A at 90\,$^\circ$C: it confirms the datasheet with our data.
-\item FE: \Tcnl\,$^\circ$C with convection, \Tcnliso\ isothermal. For the FE ampacity GetDP repeats the coupled solve with the losses scaled by $(I/350)^2$, a secant search on $I^2$ until the hot spot is within 0.01 K of 90\,$^\circ$C: \Amptrefoil\ A (\dNkttrefoil\,\%).
-\item Differences: the surface condition, IEC's empirical trefoil formula versus real 2D conduction, the FE screen
-eddy losses, and the gap. All of these are inside the assumption uncertainty: $h$ from 5 to 20 gives \Tcnlhfive\ to \Tcnlhtwenty\,$^\circ$C, halving the filler $\kappa$ gives +\dTfiller\ K.
+\item \textbf{Verification.} Hot spot versus the default: coarse mesh \dTcCoarse\ K, fine mesh \dTcFine\ K, domain doubled from 20 to 40 m \dTcDom\ K. Mesh and domain are adequate.
+\item \textbf{IEC 60287} (left). The conductor loss $W_c$ flows through thermal resistances in series: insulation $T_1$, sheath $T_3$, soil $T_4$ (trefoil formula, Kennelly's method for a semi-infinite soil); $\lambda_1$ adds the screen losses. Iterated with temperature. Result: \IecTheta\,$^\circ$C at 350 A, \IecAmp\ A at 90\,$^\circ$C, so IEC confirms the datasheet with our data.
+\item \textbf{FE ampacity.} GetDP repeats the coupled solve with the losses scaled by $(I/350)^2$, adjusting $I^2$ with a secant method until the hot spot is 90\,$^\circ$C: \Amptrefoil\ A, \dNkttrefoil\,\% from NKT.
+\item \textbf{Why the FE is slightly hotter.} Surface convection (\dTcIso\ K), real 2D heat flow versus IEC's empirical formula, screen eddy losses, the 0.5 mm gap. All inside the input uncertainty: $h$ from 5 to 20 gives \Tcnlhfive\ to \Tcnlhtwenty\,$^\circ$C; half the filler conductivity gives +\dTfiller\ K.
 \end{itemize}}
 \end{frame}
 
@@ -466,13 +465,15 @@ $T_{\rm surface}$ [$^\circ$C] & \Tslin & \Tsnl & \\\bottomrule
 \item \alert{Linear model not conservative}: \AmpLin\ A ($T-15\propto I^2$) instead of \Amptrefoil\ A
 \end{itemize}
 \end{columns}
-\note{\textbf{[1:00 \,|\, clock 11:40]}\par\smallskip 
+\note{\textbf{[1:00 \,|\, clock 11:40]}\par\smallskip
+\textbf{Message:} the hotter metal conducts worse, and ignoring this overrates the cable.
 \begin{itemize}
-\item Criterion: relative $L_2$ increment of all nodal temperatures below $10^{-6}$. It takes \Nitnl\ iterations on every mesh.
-The rate is \ConvRate\ per iteration, roughly $\alpha\Delta T/(1+\alpha(T-20))$: far from thermal runaway.
-\item Versus linear: losses and $R_{AC}$ \dPtNL\,\%, hot spot \dTcNL\ K. The screen loss \emph{drops} by \dPsNL\,\% ($\lambda_1\approx X^2/(R_sR)$: a more resistive screen carries less current).
-$B$ and $L$ barely move, because the currents are imposed; peak $J$ drops \dJNL\,\% (less skin and proximity crowding).
-\item The linear model is \textbf{not conservative}: it would rate the cable at \AmpLin\ A instead of \Amptrefoil\ A.
+\item \textbf{The loop.} Solve the magnetic problem, compute the losses, solve the heat equation, update $\sigma(T)$ in the metals, repeat. The first pass, at 20\,$^\circ$C, is the linear model.
+\item \textbf{Convergence} (plot). Stop when the relative change of all nodal temperatures is below $10^{-6}$: \Nitnl\ iterations on every mesh. Each iteration shrinks the change by about \ConvRate, far below 1: no thermal runaway.
+\item \textbf{Effect} (table). Losses and $R_{AC}$ \dPtNL\,\%, hot spot \dTcNL\ K.
+\item \textbf{Screen loss falls} (\dPsNL\,\%): the hotter screen is more resistive and carries less current ($\lambda_1\approx X^2/(R_sR)$).
+\item \textbf{$B$ and $L$ barely change}: the currents are imposed. Peak $J$ \dJNL\,\% (less skin and proximity crowding).
+\item \textbf{Consequence.} The linear model is \textbf{not conservative}: it rates the cable at \AmpLin\ A instead of \Amptrefoil\ A.
 \end{itemize}}
 \end{frame}
 
@@ -501,13 +502,15 @@ flat +70 mm, single point & \Psflatsevsp & \Lflatsevsp & \Tcflatsevsp\\\bottomru
 \end{itemize}
 \end{columns}
 \src{Topic: our own choice. Ampacity: as for the trefoil in Section 4, secant search on $I^2$ until $T_{\max}=90\,^\circ$C.}
-\note{\textbf{[1:10 \,|\, clock 12:50]}\par\smallskip 
+\note{\textbf{[1:10 \,|\, clock 12:50]}\par\smallskip
+\textbf{Message:} spacing the cables only pays off when the screen currents are removed.
 \begin{itemize}
-\item The topic was free, so we chose arrangement times bonding: NKT gives six rating rows to validate against.
-\item Each case: the coupled model of Section 4 at 350 A, then the same ampacity search as for the trefoil.
-\item All six are within \dNktMin\ to \dNktMax\,\% of NKT, and the trends are reproduced. Close trefoil and close flat are
-equivalent. Spacing by 70 mm helps little with both ends bonded: the screen loss rises from \Pstrefoil\ to \Psflatsev\ kW/km.
-With single-point bonding it helps a lot: \Ampflatsevsp\ A against NKT 380.
+\item \textbf{Why this topic.} The topic was free. We chose arrangement and bonding because NKT rates six of these combinations, so every case can be validated.
+\item \textbf{Method.} Each case is the coupled $\sigma(T)$ model of Section 4 at 350 A, followed by the same ampacity search as for the trefoil.
+\item \textbf{Validation} (plot). All six FE ampacities lie within \dNktMin\ to \dNktMax\,\% of NKT, and the trends are the same.
+\item \textbf{Touching trefoil and touching flat} are equivalent: \Amptrefoil\ and \Ampflat\ A, NKT 350 for both.
+\item \textbf{Spacing by 70 mm, both ends bonded.} The cables heat each other less, but the screen loop gets larger. The screen loss rises from \Pstrefoil\ to \Psflatsev\ kW/km and eats most of the gain: \Ampflatsev\ A.
+\item \textbf{Spacing with single-point bonding.} No screen current, so the full gain remains: \Ampflatsevsp\ A, against NKT 380. This is the best case.
 \end{itemize}}
 \end{frame}
 
